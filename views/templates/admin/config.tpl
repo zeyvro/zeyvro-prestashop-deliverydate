@@ -1,0 +1,494 @@
+{**
+ * config.tpl - Panel de configuración Delivery Date v2
+ *}
+
+<style>
+/* ===== ADMIN PANEL STYLES ===== */
+.dd-admin {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    max-width: 960px;
+}
+.dd-section {
+    background: #fff;
+    border: 1px solid #e0e4ea;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.dd-section__header {
+    background: #f7f8fa;
+    border-bottom: 1px solid #e0e4ea;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.dd-section__header h3 {
+    margin: 0;
+    font-size: 0.97rem;
+    font-weight: 700;
+    color: #2c3e50;
+}
+.dd-section__header .dd-section__icon {
+    font-size: 1.2rem;
+}
+.dd-section__body {
+    padding: 20px;
+}
+.dd-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+.dd-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+}
+.dd-field {
+    margin-bottom: 14px;
+}
+.dd-field label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+.dd-field input[type="text"],
+.dd-field input[type="number"],
+.dd-field textarea,
+.dd-field select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #d0d5dd;
+    border-radius: 6px;
+    font-size: 0.92rem;
+    color: #333;
+    box-sizing: border-box;
+    transition: border-color 0.15s;
+}
+.dd-field input:focus,
+.dd-field textarea:focus {
+    border-color: #4285f4;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(66,133,244,0.1);
+}
+.dd-field input[type="color"] {
+    width: 48px;
+    height: 38px;
+    padding: 2px 4px;
+    border: 1px solid #d0d5dd;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.dd-color-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.dd-color-row input[type="text"] {
+    flex: 1;
+    font-family: monospace;
+}
+.dd-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border: 1px solid #e0e4ea;
+    border-radius: 8px;
+    background: #f9fafb;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.dd-toggle:hover { background: #f0f4ff; }
+.dd-toggle input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: #4285f4;
+}
+.dd-toggle span {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #333;
+}
+.dd-toggle small {
+    display: block;
+    font-size: 0.78rem;
+    color: #888;
+    font-weight: 400;
+}
+
+/* Estado cards */
+.dd-state-card {
+    border: 2px solid #e0e4ea;
+    border-radius: 10px;
+    overflow: hidden;
+}
+.dd-state-card__header {
+    padding: 10px 14px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.dd-state-card--fast .dd-state-card__header { background: #edfaf0; color: #1a6b3c; border-bottom: 2px solid #b2dfce; }
+.dd-state-card--slow .dd-state-card__header { background: #fff8e1; color: #7a5100; border-bottom: 2px solid #ffe082; }
+.dd-state-card--out  .dd-state-card__header { background: #fdecea; color: #9b1c1c; border-bottom: 2px solid #f5c6c2; }
+.dd-state-card__body { padding: 14px; }
+
+/* Preview */
+.dd-preview-box {
+    background: #f7f8fa;
+    border: 1px dashed #c0c8d8;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-top: 4px;
+}
+.dd-preview-box h4 {
+    margin: 0 0 12px;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    color: #888;
+    letter-spacing: 0.05em;
+}
+.dd-preview-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    font-size: 0.92rem;
+    margin-bottom: 8px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Botón guardar */
+.dd-save-bar {
+    background: #fff;
+    border: 1px solid #e0e4ea;
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.dd-save-bar .btn-primary {
+    background: #4285f4;
+    border-color: #3271d8;
+    padding: 10px 28px;
+    font-size: 0.97rem;
+    font-weight: 600;
+    border-radius: 7px;
+}
+.dd-save-bar .btn-primary:hover { background: #3271d8; }
+.dd-hint { font-size: 0.82rem; color: #888; }
+
+hr.dd-sep { border: none; border-top: 1px solid #e8eaed; margin: 14px 0; }
+</style>
+
+<div class="dd-admin">
+<form action="{$form_action|escape:'html'}" method="post">
+
+    {* ===== SECCIÓN 1: VISIBILIDAD ===== *}
+    <div class="dd-section">
+        <div class="dd-section__header">
+            <span class="dd-section__icon">👁️</span>
+            <h3>Dónde mostrar el bloque de entrega</h3>
+        </div>
+        <div class="dd-section__body">
+            <div class="dd-grid-3">
+                <label class="dd-toggle">
+                    <input type="checkbox" name="DD_SHOW_PRODUCT" value="1" {if $DD_SHOW_PRODUCT}checked{/if}>
+                    <div>
+                        <span>🛒 Ficha de producto</span>
+                        <small>Debajo del botón añadir al carrito</small>
+                    </div>
+                </label>
+                <label class="dd-toggle">
+                    <input type="checkbox" name="DD_SHOW_LISTING" value="1" {if $DD_SHOW_LISTING}checked{/if}>
+                    <div>
+                        <span>📋 Listados y categorías</span>
+                        <small>En las tarjetas de producto</small>
+                    </div>
+                </label>
+                <label class="dd-toggle">
+                    <input type="checkbox" name="DD_SHOW_SEARCH" value="1" {if $DD_SHOW_SEARCH}checked{/if}>
+                    <div>
+                        <span>🔍 Resultados de búsqueda</span>
+                        <small>En la página de resultados</small>
+                    </div>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    {* ===== SECCIÓN 2: COMPORTAMIENTO ===== *}
+    <div class="dd-section">
+        <div class="dd-section__header">
+            <span class="dd-section__icon">⚙️</span>
+            <h3>Comportamiento y cálculo de fechas</h3>
+        </div>
+        <div class="dd-section__body">
+            <div class="dd-grid-2">
+                <div class="dd-field">
+                    <label>🕐 Hora límite de pedido (formato 24h)</label>
+                    <input type="number" name="DD_CUTOFF_HOUR" value="{$DD_CUTOFF_HOUR|escape:'html'}" min="0" max="23">
+                    <small style="color:#888;font-size:0.78rem">Pedidos antes de esta hora salen el mismo día. Ej: 16 = hasta las 16:00h</small>
+                </div>
+                <div class="dd-field">
+                    <label>🏖️ Festivos (YYYY-MM-DD, uno por línea)</label>
+                    <textarea name="DD_HOLIDAYS" rows="4" placeholder="2025-12-25&#10;2025-01-01">{$DD_HOLIDAYS|escape:'html'}</textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {* ===== SECCIÓN 3: DISEÑO GENERAL ===== *}
+    <div class="dd-section">
+        <div class="dd-section__header">
+            <span class="dd-section__icon">🎨</span>
+            <h3>Diseño general del bloque</h3>
+        </div>
+        <div class="dd-section__body">
+            <div class="dd-grid-3">
+                <div class="dd-field">
+                    <label>📏 Tamaño de fuente (rem)</label>
+                    <input type="text" name="DD_FONT_SIZE" value="{$DD_FONT_SIZE|escape:'html'}" placeholder="0.92">
+                </div>
+                <div class="dd-field">
+                    <label>🔲 Radio de bordes (px)</label>
+                    <input type="number" name="DD_BORDER_RADIUS" value="{$DD_BORDER_RADIUS|escape:'html'}" min="0" max="50">
+                </div>
+                <div class="dd-field">
+                    <label>➖ Grosor del borde (px)</label>
+                    <input type="number" name="DD_BORDER_WIDTH" value="{$DD_BORDER_WIDTH|escape:'html'}" min="0" max="10">
+                </div>
+                <div class="dd-field">
+                    <label>↕️ Padding vertical (px)</label>
+                    <input type="number" name="DD_PADDING_V" value="{$DD_PADDING_V|escape:'html'}" min="0" max="40">
+                </div>
+                <div class="dd-field">
+                    <label>↔️ Padding horizontal (px)</label>
+                    <input type="number" name="DD_PADDING_H" value="{$DD_PADDING_H|escape:'html'}" min="0" max="60">
+                </div>
+            </div>
+            <hr class="dd-sep">
+            <div class="dd-grid-2">
+                <label class="dd-toggle">
+                    <input type="checkbox" name="DD_SHOW_ICON" value="1" {if $DD_SHOW_ICON}checked{/if}>
+                    <div>
+                        <span>Mostrar icono/emoji</span>
+                        <small>Muestra el icono antes del texto</small>
+                    </div>
+                </label>
+                <label class="dd-toggle">
+                    <input type="checkbox" name="DD_DATE_BOLD" value="1" {if $DD_DATE_BOLD}checked{/if}>
+                    <div>
+                        <span>Fecha en negrita</span>
+                        <small>Resalta la fecha de entrega</small>
+                    </div>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    {* ===== SECCIÓN 4: ESTADOS ===== *}
+    <div class="dd-section">
+        <div class="dd-section__header">
+            <span class="dd-section__icon">📦</span>
+            <h3>Configuración por estado de stock</h3>
+        </div>
+        <div class="dd-section__body">
+            <div class="dd-grid-3">
+
+                {* FAST *}
+                <div class="dd-state-card dd-state-card--fast">
+                    <div class="dd-state-card__header">🚀 Entrega rápida (en stock)</div>
+                    <div class="dd-state-card__body">
+                        <div class="dd-field">
+                            <label>Icono/Emoji</label>
+                            <input type="text" name="DD_ICON_FAST" value="{$DD_ICON_FAST|escape:'html'}">
+                        </div>
+                        <div class="dd-field">
+                            <label>Texto prefijo</label>
+                            <input type="text" name="DD_LABEL_FAST" value="{$DD_LABEL_FAST|escape:'html'}">
+                        </div>
+                        <div class="dd-grid-2">
+                            <div class="dd-field">
+                                <label>Días mín.</label>
+                                <input type="number" name="DD_DAYS_FAST_MIN" value="{$DD_DAYS_FAST_MIN|escape:'html'}" min="0" max="30">
+                            </div>
+                            <div class="dd-field">
+                                <label>Días máx.</label>
+                                <input type="number" name="DD_DAYS_FAST_MAX" value="{$DD_DAYS_FAST_MAX|escape:'html'}" min="0" max="30">
+                            </div>
+                        </div>
+                        <hr class="dd-sep">
+                        <div class="dd-field">
+                            <label>Color de fondo</label>
+                            <div class="dd-color-row">
+                                <input type="color" id="cp_fast_bg" value="{$DD_FAST_BG|escape:'html'}" oninput="document.getElementById('DD_FAST_BG').value=this.value">
+                                <input type="text" id="DD_FAST_BG" name="DD_FAST_BG" value="{$DD_FAST_BG|escape:'html'}" oninput="document.getElementById('cp_fast_bg').value=this.value">
+                            </div>
+                        </div>
+                        <div class="dd-field">
+                            <label>Color de borde</label>
+                            <div class="dd-color-row">
+                                <input type="color" id="cp_fast_border" value="{$DD_FAST_BORDER|escape:'html'}" oninput="document.getElementById('DD_FAST_BORDER').value=this.value">
+                                <input type="text" id="DD_FAST_BORDER" name="DD_FAST_BORDER" value="{$DD_FAST_BORDER|escape:'html'}" oninput="document.getElementById('cp_fast_border').value=this.value">
+                            </div>
+                        </div>
+                        <div class="dd-field">
+                            <label>Color de texto</label>
+                            <div class="dd-color-row">
+                                <input type="color" id="cp_fast_color" value="{$DD_FAST_COLOR|escape:'html'}" oninput="document.getElementById('DD_FAST_COLOR').value=this.value">
+                                <input type="text" id="DD_FAST_COLOR" name="DD_FAST_COLOR" value="{$DD_FAST_COLOR|escape:'html'}" oninput="document.getElementById('cp_fast_color').value=this.value">
+                            </div>
+                        </div>
+                        <label class="dd-toggle" style="margin-top:6px">
+                            <input type="checkbox" name="DD_FAST_BOLD" value="1" {if $DD_FAST_BOLD}checked{/if}>
+                            <span>Texto en negrita</span>
+                        </label>
+                    </div>
+                </div>
+
+                {* SLOW *}
+                <div class="dd-state-card dd-state-card--slow">
+                    <div class="dd-state-card__header">📦 Entrega normal (bajo stock)</div>
+                    <div class="dd-state-card__body">
+                        <div class="dd-field">
+                            <label>Icono/Emoji</label>
+                            <input type="text" name="DD_ICON_SLOW" value="{$DD_ICON_SLOW|escape:'html'}">
+                        </div>
+                        <div class="dd-field">
+                            <label>Texto prefijo</label>
+                            <input type="text" name="DD_LABEL_SLOW" value="{$DD_LABEL_SLOW|escape:'html'}">
+                        </div>
+                        <div class="dd-grid-2">
+                            <div class="dd-field">
+                                <label>Días mín.</label>
+                                <input type="number" name="DD_DAYS_SLOW_MIN" value="{$DD_DAYS_SLOW_MIN|escape:'html'}" min="0" max="60">
+                            </div>
+                            <div class="dd-field">
+                                <label>Días máx.</label>
+                                <input type="number" name="DD_DAYS_SLOW_MAX" value="{$DD_DAYS_SLOW_MAX|escape:'html'}" min="0" max="60">
+                            </div>
+                        </div>
+                        <hr class="dd-sep">
+                        <div class="dd-field">
+                            <label>Color de fondo</label>
+                            <div class="dd-color-row">
+                                <input type="color" id="cp_slow_bg" value="{$DD_SLOW_BG|escape:'html'}" oninput="document.getElementById('DD_SLOW_BG').value=this.value">
+                                <input type="text" id="DD_SLOW_BG" name="DD_SLOW_BG" value="{$DD_SLOW_BG|escape:'html'}" oninput="document.getElementById('cp_slow_bg').value=this.value">
+                            </div>
+                        </div>
+                        <div class="dd-field">
+                            <label>Color de borde</label>
+                            <div class="dd-color-row">
+                                <input type="color" id="cp_slow_border" value="{$DD_SLOW_BORDER|escape:'html'}" oninput="document.getElementById('DD_SLOW_BORDER').value=this.value">
+                                <input type="text" id="DD_SLOW_BORDER" name="DD_SLOW_BORDER" value="{$DD_SLOW_BORDER|escape:'html'}" oninput="document.getElementById('cp_slow_border').value=this.value">
+                            </div>
+                        </div>
+                        <div class="dd-field">
+                            <label>Color de texto</label>
+                            <div class="dd-color-row">
+                                <input type="color" id="cp_slow_color" value="{$DD_SLOW_COLOR|escape:'html'}" oninput="document.getElementById('DD_SLOW_COLOR').value=this.value">
+                                <input type="text" id="DD_SLOW_COLOR" name="DD_SLOW_COLOR" value="{$DD_SLOW_COLOR|escape:'html'}" oninput="document.getElementById('cp_slow_color').value=this.value">
+                            </div>
+                        </div>
+                        <label class="dd-toggle" style="margin-top:6px">
+                            <input type="checkbox" name="DD_SLOW_BOLD" value="1" {if $DD_SLOW_BOLD}checked{/if}>
+                            <span>Texto en negrita</span>
+                        </label>
+                    </div>
+                </div>
+
+                {* OUT *}
+                <div class="dd-state-card dd-state-card--out">
+                    <div class="dd-state-card__header">⊘ Agotado / Sin stock</div>
+                    <div class="dd-state-card__body">
+                        <div class="dd-field">
+                            <label>Icono/Emoji</label>
+                            <input type="text" name="DD_ICON_OUT" value="{$DD_ICON_OUT|escape:'html'}">
+                        </div>
+                        <div class="dd-field">
+                            <label>Texto (mensaje completo)</label>
+                            <input type="text" name="DD_LABEL_OUT" value="{$DD_LABEL_OUT|escape:'html'}">
+                        </div>
+                        <hr class="dd-sep">
+                        <div class="dd-field">
+                            <label>Color de fondo</label>
+                            <div class="dd-color-row">
+                                <input type="color" id="cp_out_bg" value="{$DD_OUT_BG|escape:'html'}" oninput="document.getElementById('DD_OUT_BG').value=this.value">
+                                <input type="text" id="DD_OUT_BG" name="DD_OUT_BG" value="{$DD_OUT_BG|escape:'html'}" oninput="document.getElementById('cp_out_bg').value=this.value">
+                            </div>
+                        </div>
+                        <div class="dd-field">
+                            <label>Color de borde</label>
+                            <div class="dd-color-row">
+                                <input type="color" id="cp_out_border" value="{$DD_OUT_BORDER|escape:'html'}" oninput="document.getElementById('DD_OUT_BORDER').value=this.value">
+                                <input type="text" id="DD_OUT_BORDER" name="DD_OUT_BORDER" value="{$DD_OUT_BORDER|escape:'html'}" oninput="document.getElementById('cp_out_border').value=this.value">
+                            </div>
+                        </div>
+                        <div class="dd-field">
+                            <label>Color de texto</label>
+                            <div class="dd-color-row">
+                                <input type="color" id="cp_out_color" value="{$DD_OUT_COLOR|escape:'html'}" oninput="document.getElementById('DD_OUT_COLOR').value=this.value">
+                                <input type="text" id="DD_OUT_COLOR" name="DD_OUT_COLOR" value="{$DD_OUT_COLOR|escape:'html'}" oninput="document.getElementById('cp_out_color').value=this.value">
+                            </div>
+                        </div>
+                        <label class="dd-toggle" style="margin-top:6px">
+                            <input type="checkbox" name="DD_OUT_BOLD" value="1" {if $DD_OUT_BOLD}checked{/if}>
+                            <span>Texto en negrita</span>
+                        </label>
+                    </div>
+                </div>
+
+            </div>{* /dd-grid-3 *}
+
+            {* ===== PREVIEW EN VIVO ===== *}
+            <hr class="dd-sep" style="margin-top:24px">
+            <div class="dd-preview-box">
+                <h4>👁 Vista previa (con la configuración guardada)</h4>
+                <div id="dd-preview-fast" class="dd-preview-item"
+                     style="background:{$DD_FAST_BG|escape:'html'};border:{$DD_BORDER_WIDTH|escape:'html'}px solid {$DD_FAST_BORDER|escape:'html'};color:{$DD_FAST_COLOR|escape:'html'};border-radius:{$DD_BORDER_RADIUS|escape:'html'}px;padding:{$DD_PADDING_V|escape:'html'}px {$DD_PADDING_H|escape:'html'}px;font-size:{$DD_FONT_SIZE|escape:'html'}rem;font-weight:{if $DD_FAST_BOLD}700{else}400{/if}">
+                    {if $DD_SHOW_ICON}<span style="margin-right:6px">{$DD_ICON_FAST|escape:'html'}</span>{/if}
+                    <span>{$DD_LABEL_FAST|escape:'html'}</span>
+                    <{if $DD_DATE_BOLD}strong{else}span{/if} style="margin-left:4px">viernes 28 de febrero</{if $DD_DATE_BOLD}strong{else}span{/if}>
+                </div>
+                <div id="dd-preview-slow" class="dd-preview-item"
+                     style="background:{$DD_SLOW_BG|escape:'html'};border:{$DD_BORDER_WIDTH|escape:'html'}px solid {$DD_SLOW_BORDER|escape:'html'};color:{$DD_SLOW_COLOR|escape:'html'};border-radius:{$DD_BORDER_RADIUS|escape:'html'}px;padding:{$DD_PADDING_V|escape:'html'}px {$DD_PADDING_H|escape:'html'}px;font-size:{$DD_FONT_SIZE|escape:'html'}rem;font-weight:{if $DD_SLOW_BOLD}700{else}400{/if}">
+                    {if $DD_SHOW_ICON}<span style="margin-right:6px">{$DD_ICON_SLOW|escape:'html'}</span>{/if}
+                    <span>{$DD_LABEL_SLOW|escape:'html'}</span>
+                    <{if $DD_DATE_BOLD}strong{else}span{/if} style="margin-left:4px">lunes 3 – miércoles 5 de marzo</{if $DD_DATE_BOLD}strong{else}span{/if}>
+                </div>
+                <div id="dd-preview-out" class="dd-preview-item"
+                     style="background:{$DD_OUT_BG|escape:'html'};border:{$DD_BORDER_WIDTH|escape:'html'}px solid {$DD_OUT_BORDER|escape:'html'};color:{$DD_OUT_COLOR|escape:'html'};border-radius:{$DD_BORDER_RADIUS|escape:'html'}px;padding:{$DD_PADDING_V|escape:'html'}px {$DD_PADDING_H|escape:'html'}px;font-size:{$DD_FONT_SIZE|escape:'html'}rem;font-weight:{if $DD_OUT_BOLD}700{else}400{/if}">
+                    {if $DD_SHOW_ICON}<span style="margin-right:6px">{$DD_ICON_OUT|escape:'html'}</span>{/if}
+                    <span style="text-transform:uppercase;letter-spacing:0.04em;font-size:0.88em">{$DD_LABEL_OUT|escape:'html'}</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    {* ===== GUARDAR ===== *}
+    <div class="dd-save-bar">
+        <span class="dd-hint">💡 Los cambios de color se verán en el frontend tras guardar</span>
+        <button type="submit" name="submit_deliverydate" class="btn btn-primary">
+            💾 Guardar configuración
+        </button>
+    </div>
+
+</form>
+</div>

@@ -1,0 +1,55 @@
+/* ============================================================
+   deliverydate.css v2 – Delivery Date Zeyvro
+   ============================================================ */
+
+.dd-wrapper {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0;
+    width: 100%;
+    box-sizing: border-box;
+    line-height: 1.35;
+    font-family: inherit;
+    transition: opacity 0.2s;
+}
+
+/* Listado: más compacto */
+.dd--ctx-listing {
+    margin: 6px 0 4px;
+    font-size: 0.82rem !important;
+    padding: 6px 10px !important;
+}
+
+.dd-icon {
+    font-size: 1.15em;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.dd-text {
+    display: inline;
+    line-height: 1.3;
+}
+
+.dd-label {
+    margin-right: 3px;
+}
+
+.dd-date {
+    margin-left: 2px;
+}
+
+.dd-text--out {
+    font-size: 0.88em;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+/* Responsive */
+@media (max-width: 575px) {
+    .dd-wrapper {
+        font-size: 0.84rem !important;
+        padding: 7px 10px !important;
+    }
+}

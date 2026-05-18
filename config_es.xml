@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<module>
+    <name>zeyvro_deliverydate</name>
+    <displayName><![CDATA[Rec&iacute;belo el d&iacute;a - Delivery Date]]></displayName>
+    <version><![CDATA[2.0.0]]></version>
+    <description><![CDATA[Muestra la fecha estimada de entrega en fichas y listados de producto. Totalmente personalizable.]]></description>
+    <author><![CDATA[Zeyvro]]></author>
+    <tab><![CDATA[front_office_features]]></tab>
+    <is_configurable>1</is_configurable>
+    <need_instance>0</need_instance>
+</module>
