@@ -8,3 +8,5 @@ config.xml
 node_modules/
 
 CLAUDE.md
+_dist/
+*.zip

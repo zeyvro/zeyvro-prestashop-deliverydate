@@ -10,13 +10,13 @@ if (!defined('_PS_VERSION_')) {
     exit;
 }
 
-class ZeyvroDeliverydate extends Module
+class Zeyvro_Deliverydate extends Module
 {
     public function __construct()
     {
         $this->name          = 'zeyvro_deliverydate';
         $this->tab           = 'front_office_features';
-        $this->version       = '2.0.0';
+        $this->version       = '2.0.1';
         $this->author        = 'Zeyvro';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = [
