@@ -1,6 +1,6 @@
 <?php
 /**
- * Module: zeyvro_deliverydate v2.0
+ * Module: zeyvro_deliverydate v2.0.2
  * Descripción: Muestra "Recíbelo el [día]" en ficha y listados de producto.
  * Compatible: PrestaShop 8.x
  * Author: Zeyvro
@@ -16,7 +16,7 @@ class Zeyvro_Deliverydate extends Module
     {
         $this->name          = 'zeyvro_deliverydate';
         $this->tab           = 'front_office_features';
-        $this->version       = '2.0.1';
+        $this->version       = '2.0.2';
         $this->author        = 'Zeyvro';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = [
@@ -29,6 +29,11 @@ class Zeyvro_Deliverydate extends Module
 
         $this->displayName = $this->l('Zeyvro Delivery Date');
         $this->description = $this->l('Shows the estimated delivery date on product pages and listings. Fully customizable.');
+
+        // §7.1 — Auto-upgrade al subir ZIP por BO
+        if (defined('_PS_ADMIN_DIR_') && !defined('ZEYVRODELIVERYDATE_UPGRADING')) {
+            $this->runAutoUpgrade();
+        }
     }
 
     /* -----------------------------------------------------------------------
@@ -37,12 +42,16 @@ class Zeyvro_Deliverydate extends Module
 
     public function install()
     {
-        return parent::install()
+        $ok = parent::install()
             && $this->registerHook('displayProductAdditionalInfo')
             && $this->registerHook('displayProductButtons')
             && $this->registerHook('displayProductPriceBlock')
             && $this->registerHook('header')
             && $this->installConfig();
+        if ($ok) {
+            $this->clearAllCaches();
+        }
+        return $ok;
     }
 
     public function uninstall()
@@ -378,5 +387,80 @@ class Zeyvro_Deliverydate extends Module
         $meses = [1=>'enero',2=>'febrero',3=>'marzo',4=>'abril',5=>'mayo',6=>'junio',
                   7=>'julio',8=>'agosto',9=>'septiembre',10=>'octubre',11=>'noviembre',12=>'diciembre'];
         return $dias[(int)$date->format('N')] . ' ' . (int)$date->format('j') . ' de ' . $meses[(int)$date->format('n')];
+    }
+
+    // ─── AUTO-UPGRADE §7.1 ───────────────────────────────────────────────────
+
+    private function runAutoUpgrade(): void
+    {
+        try {
+            $installed = (string) Configuration::get('ZEYVRODELIVERYDATE_VERSION');
+            if (!$installed || !preg_match('/^\d+\.\d+\.\d+$/', $installed)) {
+                $installed = (string) Db::getInstance()->getValue(
+                    'SELECT `version` FROM `' . _DB_PREFIX_ . 'module`
+                     WHERE `name` = "zeyvro_deliverydate"'
+                );
+            }
+            if (!$installed || !preg_match('/^\d+\.\d+\.\d+$/', $installed)) {
+                return;
+            }
+            $xmlPath = dirname(__FILE__) . '/config.xml';
+            if (!file_exists($xmlPath)) { return; }
+            $xml = @simplexml_load_file($xmlPath);
+            if (!$xml) { return; }
+            $target = (string) $xml->version;
+            if (!preg_match('/^\d+\.\d+\.\d+$/', $target)) { return; }
+            if (version_compare($installed, $target, '>=')) { return; }
+            define('ZEYVRODELIVERYDATE_UPGRADING', true);
+            $scripts = glob(dirname(__FILE__) . '/upgrade/upgrade-*.php');
+            if ($scripts) {
+                usort($scripts, function ($a, $b) {
+                    $va = preg_replace('/.*upgrade-(.+)\.php$/', '$1', $a);
+                    $vb = preg_replace('/.*upgrade-(.+)\.php$/', '$1', $b);
+                    return version_compare($va, $vb);
+                });
+                foreach ($scripts as $script) {
+                    $sv = preg_replace('/.*upgrade-(.+)\.php$/', '$1', $script);
+                    if (version_compare($sv, $installed, '>') && version_compare($sv, $target, '<=')) {
+                        include_once $script;
+                        $fn = 'upgrade_module_' . str_replace('.', '_', $sv);
+                        if (function_exists($fn) && !$fn($this)) {
+                            PrestaShopLogger::addLog(
+                                'zeyvro_deliverydate: upgrade script ' . $sv . ' failed',
+                                3, null, 'zeyvro_deliverydate', 0, true
+                            );
+                            return;
+                        }
+                    }
+                }
+            }
+            Configuration::updateValue('ZEYVRODELIVERYDATE_VERSION', $target);
+            Db::getInstance()->execute(
+                'UPDATE `' . _DB_PREFIX_ . 'module` SET `version` = "' . pSQL($target) . '"
+                 WHERE `name` = "zeyvro_deliverydate"'
+            );
+            $this->clearAllCaches();
+        } catch (\Exception $e) {
+            PrestaShopLogger::addLog(
+                'zeyvro_deliverydate auto-upgrade error: ' . $e->getMessage(),
+                3, null, 'zeyvro_deliverydate', 0, true
+            );
+        }
+    }
+
+    public function clearAllCaches(): void
+    {
+        try {
+            if (function_exists('opcache_reset')) {
+                @opcache_reset();
+            }
+            @Tools::clearSmartyCache();
+            @Media::clearCache();
+            if (class_exists('PrestaShopAutoload')) {
+                @PrestaShopAutoload::getInstance()->generateIndex();
+            }
+        } catch (\Throwable $t) {
+            // best-effort — never break install/upgrade
+        }
     }
 }

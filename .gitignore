@@ -4,6 +4,7 @@ Thumbs.db
 .vscode/
 *.log
 config.xml
+!config.xml
 /vendor/
 node_modules/
 
