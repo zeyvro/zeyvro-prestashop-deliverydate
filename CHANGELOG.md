@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.0.3 — 2026-06-15
+
+### Añadido
+- **Retrofit ZeyvroModuleTrait (Fase 2):** `use ZeyvroModuleTrait` con 6 constantes (`ZV_TAB_CLASS=''` — módulo sin BO controller, `ZV_ADS_VARIANT='free'`, `ZV_SCHEMA_KEY='ZEYVRODELIVERYDATE_TABV'`).
+- `classes/ZeyvroModuleTrait.php`: base común verbatim de `_shared/`. Guard `trait_exists` para coexistir con otros módulos Zeyvro instalados simultáneamente.
+- `upgrade-2.0.3.php`: limpia cachés. Idempotente.
+
+### Cambiado
+- `uninstall()` preservativo: solo `parent::uninstall()`. **Se elimina la llamada a `uninstallConfig()`** — la configuración DD_* sobrevive al uninstall (política Zeyvro: datos conservados).
+- `clearAllCaches()` delegado al trait (eliminado del módulo).
+- `runAutoUpgrade()` catch `\Exception` → `\Throwable` (compatibilidad PHP 8.0).
+- `install()` y `uninstall()` con return type `: bool` explícito.
+
+### Eliminado
+- `uninstallConfig()` (dead code tras preservar config en uninstall).
+
 ## 2.0.2 — 2026-06-13
 
 ### Añadido

@@ -1,6 +1,6 @@
 <?php
 /**
- * Module: zeyvro_deliverydate v2.0.2
+ * Module: zeyvro_deliverydate v2.0.3
  * Descripción: Muestra "Recíbelo el [día]" en ficha y listados de producto.
  * Compatible: PrestaShop 8.x
  * Author: Zeyvro
@@ -10,13 +10,24 @@ if (!defined('_PS_VERSION_')) {
     exit;
 }
 
+require_once __DIR__ . '/classes/ZeyvroModuleTrait.php';
+
 class Zeyvro_Deliverydate extends Module
 {
+    use ZeyvroModuleTrait;
+
+    const ZV_TAB_CLASS   = '';
+    const ZV_TAB_NAME    = '';
+    const ZV_TAB_ICON    = '';
+    const ZV_ADS_VARIANT = 'free';
+    const ZV_SCHEMA_TABV = 'A';
+    const ZV_SCHEMA_KEY  = 'ZEYVRODELIVERYDATE_TABV';
+
     public function __construct()
     {
         $this->name          = 'zeyvro_deliverydate';
         $this->tab           = 'front_office_features';
-        $this->version       = '2.0.2';
+        $this->version       = '2.0.3';
         $this->author        = 'Zeyvro';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = [
@@ -40,7 +51,7 @@ class Zeyvro_Deliverydate extends Module
      * INSTALACIÓN / DESINSTALACIÓN
      * --------------------------------------------------------------------- */
 
-    public function install()
+    public function install(): bool
     {
         $ok = parent::install()
             && $this->registerHook('displayProductAdditionalInfo')
@@ -54,9 +65,9 @@ class Zeyvro_Deliverydate extends Module
         return $ok;
     }
 
-    public function uninstall()
+    public function uninstall(): bool
     {
-        return parent::uninstall() && $this->uninstallConfig();
+        return parent::uninstall();
     }
 
     private function installConfig()
@@ -95,27 +106,6 @@ class Zeyvro_Deliverydate extends Module
         Configuration::updateValue('DD_PADDING_H',       14);
         Configuration::updateValue('DD_SHOW_ICON',       1);
         Configuration::updateValue('DD_DATE_BOLD',       1);
-        return true;
-    }
-
-    private function uninstallConfig()
-    {
-        $keys = [
-            'DD_CUTOFF_HOUR','DD_HOLIDAYS',
-            'DD_LABEL_FAST','DD_LABEL_SLOW','DD_LABEL_OUT',
-            'DD_ICON_FAST','DD_ICON_SLOW','DD_ICON_OUT',
-            'DD_DAYS_FAST_MIN','DD_DAYS_FAST_MAX',
-            'DD_DAYS_SLOW_MIN','DD_DAYS_SLOW_MAX',
-            'DD_SHOW_PRODUCT','DD_SHOW_LISTING','DD_SHOW_SEARCH',
-            'DD_FAST_BG','DD_FAST_BORDER','DD_FAST_COLOR','DD_FAST_BOLD',
-            'DD_SLOW_BG','DD_SLOW_BORDER','DD_SLOW_COLOR','DD_SLOW_BOLD',
-            'DD_OUT_BG','DD_OUT_BORDER','DD_OUT_COLOR','DD_OUT_BOLD',
-            'DD_FONT_SIZE','DD_BORDER_RADIUS','DD_BORDER_WIDTH',
-            'DD_PADDING_V','DD_PADDING_H','DD_SHOW_ICON','DD_DATE_BOLD',
-        ];
-        foreach ($keys as $key) {
-            Configuration::deleteByName($key);
-        }
         return true;
     }
 
@@ -440,27 +430,13 @@ class Zeyvro_Deliverydate extends Module
                  WHERE `name` = "zeyvro_deliverydate"'
             );
             $this->clearAllCaches();
-        } catch (\Exception $e) {
+        } catch (\Throwable $t) {
             PrestaShopLogger::addLog(
-                'zeyvro_deliverydate auto-upgrade error: ' . $e->getMessage(),
+                'zeyvro_deliverydate auto-upgrade error: ' . $t->getMessage(),
                 3, null, 'zeyvro_deliverydate', 0, true
             );
         }
     }
 
-    public function clearAllCaches(): void
-    {
-        try {
-            if (function_exists('opcache_reset')) {
-                @opcache_reset();
-            }
-            @Tools::clearSmartyCache();
-            @Media::clearCache();
-            if (class_exists('PrestaShopAutoload')) {
-                @PrestaShopAutoload::getInstance()->generateIndex();
-            }
-        } catch (\Throwable $t) {
-            // best-effort — never break install/upgrade
-        }
-    }
 }
+
