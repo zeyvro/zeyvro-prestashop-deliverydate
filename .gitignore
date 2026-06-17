@@ -1,17 +1,11 @@
 .DS_Store
 Thumbs.db
 .idea/
-.vscode/
 *.log
 config.xml
 !config.xml
 /vendor/
 node_modules/
 
-CLAUDE.md
 _dist/
 *.zip
-.claude/
-.cursor/
-_docs/
-prompts/
