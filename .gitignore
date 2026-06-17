@@ -11,3 +11,7 @@ node_modules/
 CLAUDE.md
 _dist/
 *.zip
+.claude/
+.cursor/
+_docs/
+prompts/
