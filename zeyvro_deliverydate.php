@@ -22,12 +22,13 @@ class Zeyvro_Deliverydate extends Module
     const ZV_ADS_VARIANT = 'free';
     const ZV_SCHEMA_TABV = 'A';
     const ZV_SCHEMA_KEY  = 'ZEYVRODELIVERYDATE_TABV';
+    const ZV_LICENSE_TYPE = 'free';
 
     public function __construct()
     {
         $this->name          = 'zeyvro_deliverydate';
         $this->tab           = 'front_office_features';
-        $this->version       = '2.0.3';
+        $this->version       = '2.0.4';
         $this->author        = 'Zeyvro';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = [

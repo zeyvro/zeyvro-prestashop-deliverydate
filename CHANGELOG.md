@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.4 — 2026-07-04
+
+### Cambiado
+- **Tanda Trait Fase B4 — canon FULL unificado:** `classes/ZeyvroModuleTrait.php` reemplazado por copia VERBATIM del canon `_shared/ZeyvroModuleTrait.php` (sha256 `1c0a27c234f7e82f012f83fc8a98d62f0189626e17df87c181ee35ba12a59119`). Gana `renderZeyvroAds()` con feed remoto + caché 12h + i18n (antes: banner estático sin i18n). `installBase()`/`uninstallBase()`/`ensureTabs()` sin cambio de comportamiento (módulo sin BO controller, `ZV_TAB_CLASS=''`). `clearAllCaches()` ya no llama a `opcache_reset()`/`generateIndex()` (delegado al patrón común).
+- `translations/es.php` (vacío hasta ahora): catálogo completo de las 5 cadenas `l()` reales del módulo (3 propias + 2 del banner heredado del canon), claves por md5 del source en inglés/español según corresponda.
+
 ## 2.0.3 — 2026-06-15
 
 ### Añadido
