@@ -211,7 +211,7 @@ hr.dd-sep { border: none; border-top: 1px solid #e8eaed; margin: 14px 0; }
 </style>
 
 <div class="dd-admin">
-<form action="{$form_action|escape:'html'}" method="post">
+<form action="{$form_action|escape:'html':'UTF-8'}" method="post">
 
     {* ===== SECCIÓN 1: VISIBILIDAD ===== *}
     <div class="dd-section">
@@ -256,12 +256,12 @@ hr.dd-sep { border: none; border-top: 1px solid #e8eaed; margin: 14px 0; }
             <div class="dd-grid-2">
                 <div class="dd-field">
                     <label>🕐 Hora límite de pedido (formato 24h)</label>
-                    <input type="number" name="DD_CUTOFF_HOUR" value="{$DD_CUTOFF_HOUR|escape:'html'}" min="0" max="23">
+                    <input type="number" name="DD_CUTOFF_HOUR" value="{$DD_CUTOFF_HOUR|escape:'html':'UTF-8'}" min="0" max="23">
                     <small style="color:#888;font-size:0.78rem">Pedidos antes de esta hora salen el mismo día. Ej: 16 = hasta las 16:00h</small>
                 </div>
                 <div class="dd-field">
                     <label>🏖️ Festivos (YYYY-MM-DD, uno por línea)</label>
-                    <textarea name="DD_HOLIDAYS" rows="4" placeholder="2025-12-25&#10;2025-01-01">{$DD_HOLIDAYS|escape:'html'}</textarea>
+                    <textarea name="DD_HOLIDAYS" rows="4" placeholder="2025-12-25&#10;2025-01-01">{$DD_HOLIDAYS|escape:'html':'UTF-8'}</textarea>
                 </div>
             </div>
         </div>
@@ -277,23 +277,23 @@ hr.dd-sep { border: none; border-top: 1px solid #e8eaed; margin: 14px 0; }
             <div class="dd-grid-3">
                 <div class="dd-field">
                     <label>📏 Tamaño de fuente (rem)</label>
-                    <input type="text" name="DD_FONT_SIZE" value="{$DD_FONT_SIZE|escape:'html'}" placeholder="0.92">
+                    <input type="text" name="DD_FONT_SIZE" value="{$DD_FONT_SIZE|escape:'html':'UTF-8'}" placeholder="0.92">
                 </div>
                 <div class="dd-field">
                     <label>🔲 Radio de bordes (px)</label>
-                    <input type="number" name="DD_BORDER_RADIUS" value="{$DD_BORDER_RADIUS|escape:'html'}" min="0" max="50">
+                    <input type="number" name="DD_BORDER_RADIUS" value="{$DD_BORDER_RADIUS|escape:'html':'UTF-8'}" min="0" max="50">
                 </div>
                 <div class="dd-field">
                     <label>➖ Grosor del borde (px)</label>
-                    <input type="number" name="DD_BORDER_WIDTH" value="{$DD_BORDER_WIDTH|escape:'html'}" min="0" max="10">
+                    <input type="number" name="DD_BORDER_WIDTH" value="{$DD_BORDER_WIDTH|escape:'html':'UTF-8'}" min="0" max="10">
                 </div>
                 <div class="dd-field">
                     <label>↕️ Padding vertical (px)</label>
-                    <input type="number" name="DD_PADDING_V" value="{$DD_PADDING_V|escape:'html'}" min="0" max="40">
+                    <input type="number" name="DD_PADDING_V" value="{$DD_PADDING_V|escape:'html':'UTF-8'}" min="0" max="40">
                 </div>
                 <div class="dd-field">
                     <label>↔️ Padding horizontal (px)</label>
-                    <input type="number" name="DD_PADDING_H" value="{$DD_PADDING_H|escape:'html'}" min="0" max="60">
+                    <input type="number" name="DD_PADDING_H" value="{$DD_PADDING_H|escape:'html':'UTF-8'}" min="0" max="60">
                 </div>
             </div>
             <hr class="dd-sep">
@@ -331,42 +331,42 @@ hr.dd-sep { border: none; border-top: 1px solid #e8eaed; margin: 14px 0; }
                     <div class="dd-state-card__body">
                         <div class="dd-field">
                             <label>Icono/Emoji</label>
-                            <input type="text" name="DD_ICON_FAST" value="{$DD_ICON_FAST|escape:'html'}">
+                            <input type="text" name="DD_ICON_FAST" value="{$DD_ICON_FAST|escape:'html':'UTF-8'}">
                         </div>
                         <div class="dd-field">
                             <label>Texto prefijo</label>
-                            <input type="text" name="DD_LABEL_FAST" value="{$DD_LABEL_FAST|escape:'html'}">
+                            <input type="text" name="DD_LABEL_FAST" value="{$DD_LABEL_FAST|escape:'html':'UTF-8'}">
                         </div>
                         <div class="dd-grid-2">
                             <div class="dd-field">
                                 <label>Días mín.</label>
-                                <input type="number" name="DD_DAYS_FAST_MIN" value="{$DD_DAYS_FAST_MIN|escape:'html'}" min="0" max="30">
+                                <input type="number" name="DD_DAYS_FAST_MIN" value="{$DD_DAYS_FAST_MIN|escape:'html':'UTF-8'}" min="0" max="30">
                             </div>
                             <div class="dd-field">
                                 <label>Días máx.</label>
-                                <input type="number" name="DD_DAYS_FAST_MAX" value="{$DD_DAYS_FAST_MAX|escape:'html'}" min="0" max="30">
+                                <input type="number" name="DD_DAYS_FAST_MAX" value="{$DD_DAYS_FAST_MAX|escape:'html':'UTF-8'}" min="0" max="30">
                             </div>
                         </div>
                         <hr class="dd-sep">
                         <div class="dd-field">
                             <label>Color de fondo</label>
                             <div class="dd-color-row">
-                                <input type="color" id="cp_fast_bg" value="{$DD_FAST_BG|escape:'html'}" oninput="document.getElementById('DD_FAST_BG').value=this.value">
-                                <input type="text" id="DD_FAST_BG" name="DD_FAST_BG" value="{$DD_FAST_BG|escape:'html'}" oninput="document.getElementById('cp_fast_bg').value=this.value">
+                                <input type="color" id="cp_fast_bg" value="{$DD_FAST_BG|escape:'html':'UTF-8'}" oninput="document.getElementById('DD_FAST_BG').value=this.value">
+                                <input type="text" id="DD_FAST_BG" name="DD_FAST_BG" value="{$DD_FAST_BG|escape:'html':'UTF-8'}" oninput="document.getElementById('cp_fast_bg').value=this.value">
                             </div>
                         </div>
                         <div class="dd-field">
                             <label>Color de borde</label>
                             <div class="dd-color-row">
-                                <input type="color" id="cp_fast_border" value="{$DD_FAST_BORDER|escape:'html'}" oninput="document.getElementById('DD_FAST_BORDER').value=this.value">
-                                <input type="text" id="DD_FAST_BORDER" name="DD_FAST_BORDER" value="{$DD_FAST_BORDER|escape:'html'}" oninput="document.getElementById('cp_fast_border').value=this.value">
+                                <input type="color" id="cp_fast_border" value="{$DD_FAST_BORDER|escape:'html':'UTF-8'}" oninput="document.getElementById('DD_FAST_BORDER').value=this.value">
+                                <input type="text" id="DD_FAST_BORDER" name="DD_FAST_BORDER" value="{$DD_FAST_BORDER|escape:'html':'UTF-8'}" oninput="document.getElementById('cp_fast_border').value=this.value">
                             </div>
                         </div>
                         <div class="dd-field">
                             <label>Color de texto</label>
                             <div class="dd-color-row">
-                                <input type="color" id="cp_fast_color" value="{$DD_FAST_COLOR|escape:'html'}" oninput="document.getElementById('DD_FAST_COLOR').value=this.value">
-                                <input type="text" id="DD_FAST_COLOR" name="DD_FAST_COLOR" value="{$DD_FAST_COLOR|escape:'html'}" oninput="document.getElementById('cp_fast_color').value=this.value">
+                                <input type="color" id="cp_fast_color" value="{$DD_FAST_COLOR|escape:'html':'UTF-8'}" oninput="document.getElementById('DD_FAST_COLOR').value=this.value">
+                                <input type="text" id="DD_FAST_COLOR" name="DD_FAST_COLOR" value="{$DD_FAST_COLOR|escape:'html':'UTF-8'}" oninput="document.getElementById('cp_fast_color').value=this.value">
                             </div>
                         </div>
                         <label class="dd-toggle" style="margin-top:6px">
@@ -382,42 +382,42 @@ hr.dd-sep { border: none; border-top: 1px solid #e8eaed; margin: 14px 0; }
                     <div class="dd-state-card__body">
                         <div class="dd-field">
                             <label>Icono/Emoji</label>
-                            <input type="text" name="DD_ICON_SLOW" value="{$DD_ICON_SLOW|escape:'html'}">
+                            <input type="text" name="DD_ICON_SLOW" value="{$DD_ICON_SLOW|escape:'html':'UTF-8'}">
                         </div>
                         <div class="dd-field">
                             <label>Texto prefijo</label>
-                            <input type="text" name="DD_LABEL_SLOW" value="{$DD_LABEL_SLOW|escape:'html'}">
+                            <input type="text" name="DD_LABEL_SLOW" value="{$DD_LABEL_SLOW|escape:'html':'UTF-8'}">
                         </div>
                         <div class="dd-grid-2">
                             <div class="dd-field">
                                 <label>Días mín.</label>
-                                <input type="number" name="DD_DAYS_SLOW_MIN" value="{$DD_DAYS_SLOW_MIN|escape:'html'}" min="0" max="60">
+                                <input type="number" name="DD_DAYS_SLOW_MIN" value="{$DD_DAYS_SLOW_MIN|escape:'html':'UTF-8'}" min="0" max="60">
                             </div>
                             <div class="dd-field">
                                 <label>Días máx.</label>
-                                <input type="number" name="DD_DAYS_SLOW_MAX" value="{$DD_DAYS_SLOW_MAX|escape:'html'}" min="0" max="60">
+                                <input type="number" name="DD_DAYS_SLOW_MAX" value="{$DD_DAYS_SLOW_MAX|escape:'html':'UTF-8'}" min="0" max="60">
                             </div>
                         </div>
                         <hr class="dd-sep">
                         <div class="dd-field">
                             <label>Color de fondo</label>
                             <div class="dd-color-row">
-                                <input type="color" id="cp_slow_bg" value="{$DD_SLOW_BG|escape:'html'}" oninput="document.getElementById('DD_SLOW_BG').value=this.value">
-                                <input type="text" id="DD_SLOW_BG" name="DD_SLOW_BG" value="{$DD_SLOW_BG|escape:'html'}" oninput="document.getElementById('cp_slow_bg').value=this.value">
+                                <input type="color" id="cp_slow_bg" value="{$DD_SLOW_BG|escape:'html':'UTF-8'}" oninput="document.getElementById('DD_SLOW_BG').value=this.value">
+                                <input type="text" id="DD_SLOW_BG" name="DD_SLOW_BG" value="{$DD_SLOW_BG|escape:'html':'UTF-8'}" oninput="document.getElementById('cp_slow_bg').value=this.value">
                             </div>
                         </div>
                         <div class="dd-field">
                             <label>Color de borde</label>
                             <div class="dd-color-row">
-                                <input type="color" id="cp_slow_border" value="{$DD_SLOW_BORDER|escape:'html'}" oninput="document.getElementById('DD_SLOW_BORDER').value=this.value">
-                                <input type="text" id="DD_SLOW_BORDER" name="DD_SLOW_BORDER" value="{$DD_SLOW_BORDER|escape:'html'}" oninput="document.getElementById('cp_slow_border').value=this.value">
+                                <input type="color" id="cp_slow_border" value="{$DD_SLOW_BORDER|escape:'html':'UTF-8'}" oninput="document.getElementById('DD_SLOW_BORDER').value=this.value">
+                                <input type="text" id="DD_SLOW_BORDER" name="DD_SLOW_BORDER" value="{$DD_SLOW_BORDER|escape:'html':'UTF-8'}" oninput="document.getElementById('cp_slow_border').value=this.value">
                             </div>
                         </div>
                         <div class="dd-field">
                             <label>Color de texto</label>
                             <div class="dd-color-row">
-                                <input type="color" id="cp_slow_color" value="{$DD_SLOW_COLOR|escape:'html'}" oninput="document.getElementById('DD_SLOW_COLOR').value=this.value">
-                                <input type="text" id="DD_SLOW_COLOR" name="DD_SLOW_COLOR" value="{$DD_SLOW_COLOR|escape:'html'}" oninput="document.getElementById('cp_slow_color').value=this.value">
+                                <input type="color" id="cp_slow_color" value="{$DD_SLOW_COLOR|escape:'html':'UTF-8'}" oninput="document.getElementById('DD_SLOW_COLOR').value=this.value">
+                                <input type="text" id="DD_SLOW_COLOR" name="DD_SLOW_COLOR" value="{$DD_SLOW_COLOR|escape:'html':'UTF-8'}" oninput="document.getElementById('cp_slow_color').value=this.value">
                             </div>
                         </div>
                         <label class="dd-toggle" style="margin-top:6px">
@@ -433,32 +433,32 @@ hr.dd-sep { border: none; border-top: 1px solid #e8eaed; margin: 14px 0; }
                     <div class="dd-state-card__body">
                         <div class="dd-field">
                             <label>Icono/Emoji</label>
-                            <input type="text" name="DD_ICON_OUT" value="{$DD_ICON_OUT|escape:'html'}">
+                            <input type="text" name="DD_ICON_OUT" value="{$DD_ICON_OUT|escape:'html':'UTF-8'}">
                         </div>
                         <div class="dd-field">
                             <label>Texto (mensaje completo)</label>
-                            <input type="text" name="DD_LABEL_OUT" value="{$DD_LABEL_OUT|escape:'html'}">
+                            <input type="text" name="DD_LABEL_OUT" value="{$DD_LABEL_OUT|escape:'html':'UTF-8'}">
                         </div>
                         <hr class="dd-sep">
                         <div class="dd-field">
                             <label>Color de fondo</label>
                             <div class="dd-color-row">
-                                <input type="color" id="cp_out_bg" value="{$DD_OUT_BG|escape:'html'}" oninput="document.getElementById('DD_OUT_BG').value=this.value">
-                                <input type="text" id="DD_OUT_BG" name="DD_OUT_BG" value="{$DD_OUT_BG|escape:'html'}" oninput="document.getElementById('cp_out_bg').value=this.value">
+                                <input type="color" id="cp_out_bg" value="{$DD_OUT_BG|escape:'html':'UTF-8'}" oninput="document.getElementById('DD_OUT_BG').value=this.value">
+                                <input type="text" id="DD_OUT_BG" name="DD_OUT_BG" value="{$DD_OUT_BG|escape:'html':'UTF-8'}" oninput="document.getElementById('cp_out_bg').value=this.value">
                             </div>
                         </div>
                         <div class="dd-field">
                             <label>Color de borde</label>
                             <div class="dd-color-row">
-                                <input type="color" id="cp_out_border" value="{$DD_OUT_BORDER|escape:'html'}" oninput="document.getElementById('DD_OUT_BORDER').value=this.value">
-                                <input type="text" id="DD_OUT_BORDER" name="DD_OUT_BORDER" value="{$DD_OUT_BORDER|escape:'html'}" oninput="document.getElementById('cp_out_border').value=this.value">
+                                <input type="color" id="cp_out_border" value="{$DD_OUT_BORDER|escape:'html':'UTF-8'}" oninput="document.getElementById('DD_OUT_BORDER').value=this.value">
+                                <input type="text" id="DD_OUT_BORDER" name="DD_OUT_BORDER" value="{$DD_OUT_BORDER|escape:'html':'UTF-8'}" oninput="document.getElementById('cp_out_border').value=this.value">
                             </div>
                         </div>
                         <div class="dd-field">
                             <label>Color de texto</label>
                             <div class="dd-color-row">
-                                <input type="color" id="cp_out_color" value="{$DD_OUT_COLOR|escape:'html'}" oninput="document.getElementById('DD_OUT_COLOR').value=this.value">
-                                <input type="text" id="DD_OUT_COLOR" name="DD_OUT_COLOR" value="{$DD_OUT_COLOR|escape:'html'}" oninput="document.getElementById('cp_out_color').value=this.value">
+                                <input type="color" id="cp_out_color" value="{$DD_OUT_COLOR|escape:'html':'UTF-8'}" oninput="document.getElementById('DD_OUT_COLOR').value=this.value">
+                                <input type="text" id="DD_OUT_COLOR" name="DD_OUT_COLOR" value="{$DD_OUT_COLOR|escape:'html':'UTF-8'}" oninput="document.getElementById('cp_out_color').value=this.value">
                             </div>
                         </div>
                         <label class="dd-toggle" style="margin-top:6px">
@@ -475,21 +475,21 @@ hr.dd-sep { border: none; border-top: 1px solid #e8eaed; margin: 14px 0; }
             <div class="dd-preview-box">
                 <h4>👁 Vista previa (con la configuración guardada)</h4>
                 <div id="dd-preview-fast" class="dd-preview-item"
-                     style="background:{$DD_FAST_BG|escape:'html'};border:{$DD_BORDER_WIDTH|escape:'html'}px solid {$DD_FAST_BORDER|escape:'html'};color:{$DD_FAST_COLOR|escape:'html'};border-radius:{$DD_BORDER_RADIUS|escape:'html'}px;padding:{$DD_PADDING_V|escape:'html'}px {$DD_PADDING_H|escape:'html'}px;font-size:{$DD_FONT_SIZE|escape:'html'}rem;font-weight:{if $DD_FAST_BOLD}700{else}400{/if}">
-                    {if $DD_SHOW_ICON}<span style="margin-right:6px">{$DD_ICON_FAST|escape:'html'}</span>{/if}
-                    <span>{$DD_LABEL_FAST|escape:'html'}</span>
+                     style="background:{$DD_FAST_BG|escape:'html':'UTF-8'};border:{$DD_BORDER_WIDTH|escape:'html':'UTF-8'}px solid {$DD_FAST_BORDER|escape:'html':'UTF-8'};color:{$DD_FAST_COLOR|escape:'html':'UTF-8'};border-radius:{$DD_BORDER_RADIUS|escape:'html':'UTF-8'}px;padding:{$DD_PADDING_V|escape:'html':'UTF-8'}px {$DD_PADDING_H|escape:'html':'UTF-8'}px;font-size:{$DD_FONT_SIZE|escape:'html':'UTF-8'}rem;font-weight:{if $DD_FAST_BOLD}700{else}400{/if}">
+                    {if $DD_SHOW_ICON}<span style="margin-right:6px">{$DD_ICON_FAST|escape:'html':'UTF-8'}</span>{/if}
+                    <span>{$DD_LABEL_FAST|escape:'html':'UTF-8'}</span>
                     <{if $DD_DATE_BOLD}strong{else}span{/if} style="margin-left:4px">viernes 28 de febrero</{if $DD_DATE_BOLD}strong{else}span{/if}>
                 </div>
                 <div id="dd-preview-slow" class="dd-preview-item"
-                     style="background:{$DD_SLOW_BG|escape:'html'};border:{$DD_BORDER_WIDTH|escape:'html'}px solid {$DD_SLOW_BORDER|escape:'html'};color:{$DD_SLOW_COLOR|escape:'html'};border-radius:{$DD_BORDER_RADIUS|escape:'html'}px;padding:{$DD_PADDING_V|escape:'html'}px {$DD_PADDING_H|escape:'html'}px;font-size:{$DD_FONT_SIZE|escape:'html'}rem;font-weight:{if $DD_SLOW_BOLD}700{else}400{/if}">
-                    {if $DD_SHOW_ICON}<span style="margin-right:6px">{$DD_ICON_SLOW|escape:'html'}</span>{/if}
-                    <span>{$DD_LABEL_SLOW|escape:'html'}</span>
+                     style="background:{$DD_SLOW_BG|escape:'html':'UTF-8'};border:{$DD_BORDER_WIDTH|escape:'html':'UTF-8'}px solid {$DD_SLOW_BORDER|escape:'html':'UTF-8'};color:{$DD_SLOW_COLOR|escape:'html':'UTF-8'};border-radius:{$DD_BORDER_RADIUS|escape:'html':'UTF-8'}px;padding:{$DD_PADDING_V|escape:'html':'UTF-8'}px {$DD_PADDING_H|escape:'html':'UTF-8'}px;font-size:{$DD_FONT_SIZE|escape:'html':'UTF-8'}rem;font-weight:{if $DD_SLOW_BOLD}700{else}400{/if}">
+                    {if $DD_SHOW_ICON}<span style="margin-right:6px">{$DD_ICON_SLOW|escape:'html':'UTF-8'}</span>{/if}
+                    <span>{$DD_LABEL_SLOW|escape:'html':'UTF-8'}</span>
                     <{if $DD_DATE_BOLD}strong{else}span{/if} style="margin-left:4px">lunes 3 – miércoles 5 de marzo</{if $DD_DATE_BOLD}strong{else}span{/if}>
                 </div>
                 <div id="dd-preview-out" class="dd-preview-item"
-                     style="background:{$DD_OUT_BG|escape:'html'};border:{$DD_BORDER_WIDTH|escape:'html'}px solid {$DD_OUT_BORDER|escape:'html'};color:{$DD_OUT_COLOR|escape:'html'};border-radius:{$DD_BORDER_RADIUS|escape:'html'}px;padding:{$DD_PADDING_V|escape:'html'}px {$DD_PADDING_H|escape:'html'}px;font-size:{$DD_FONT_SIZE|escape:'html'}rem;font-weight:{if $DD_OUT_BOLD}700{else}400{/if}">
-                    {if $DD_SHOW_ICON}<span style="margin-right:6px">{$DD_ICON_OUT|escape:'html'}</span>{/if}
-                    <span style="text-transform:uppercase;letter-spacing:0.04em;font-size:0.88em">{$DD_LABEL_OUT|escape:'html'}</span>
+                     style="background:{$DD_OUT_BG|escape:'html':'UTF-8'};border:{$DD_BORDER_WIDTH|escape:'html':'UTF-8'}px solid {$DD_OUT_BORDER|escape:'html':'UTF-8'};color:{$DD_OUT_COLOR|escape:'html':'UTF-8'};border-radius:{$DD_BORDER_RADIUS|escape:'html':'UTF-8'}px;padding:{$DD_PADDING_V|escape:'html':'UTF-8'}px {$DD_PADDING_H|escape:'html':'UTF-8'}px;font-size:{$DD_FONT_SIZE|escape:'html':'UTF-8'}rem;font-weight:{if $DD_OUT_BOLD}700{else}400{/if}">
+                    {if $DD_SHOW_ICON}<span style="margin-right:6px">{$DD_ICON_OUT|escape:'html':'UTF-8'}</span>{/if}
+                    <span style="text-transform:uppercase;letter-spacing:0.04em;font-size:0.88em">{$DD_LABEL_OUT|escape:'html':'UTF-8'}</span>
                 </div>
             </div>
 

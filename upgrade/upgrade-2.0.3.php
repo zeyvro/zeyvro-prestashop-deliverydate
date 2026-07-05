@@ -1,4 +1,11 @@
 <?php
+/**
+ * Zeyvro PrestaShop Module
+ *
+ * @author    Zeyvro <admin@zeyvro.com>
+ * @copyright 2026 Zeyvro
+ * @license   https://opensource.org/licenses/MIT  MIT License
+ */
 if (!defined('_PS_VERSION_')) {
     exit;
 }
@@ -11,5 +18,6 @@ if (!defined('_PS_VERSION_')) {
 function upgrade_module_2_0_3($module)
 {
     $module->clearAllCaches();
+
     return true;
 }
