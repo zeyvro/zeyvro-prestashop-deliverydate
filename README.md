@@ -197,7 +197,7 @@ deliverydate/
 - Distingue 3 estados por stock: `fast`, `slow`, `out`.
 - Respeta hora de corte configurable y salta fines de semana y festivos.
 - Es **totalmente personalizable en apariencia**: 34 claves `DD_*` de color, texto, icono, borde, padding y tamano.
-- No crea tablas de base de datos.
+- No crea tablas **propias**. Buscado en las 4 rutas (`sql/`, fichero principal, `controllers/`, `classes/`): 0 tablas del modulo. Solo aparecen las del nucleo `access` y `authorization_role`, referenciadas por `classes/ZeyvroModuleTrait.php:208`.
 - Sin motor de licencia (`ZV_LICENSE_TYPE='free'`).
 
 ### No deducible del código
