@@ -2,7 +2,7 @@
 <module>
     <name>zeyvro_deliverydate</name>
     <displayName><![CDATA[Zeyvro Delivery Date]]></displayName>
-    <version><![CDATA[2.0.5]]></version>
+    <version><![CDATA[2.0.6]]></version>
     <description><![CDATA[Shows the estimated delivery date on product pages and listings. Fully customizable.]]></description>
     <author><![CDATA[Zeyvro]]></author>
     <tab><![CDATA[front_office_features]]></tab>
