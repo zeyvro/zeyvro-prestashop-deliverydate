@@ -1,207 +1,139 @@
-# Módulo PrestaShop: deliverydate
-**"Recíbelo el día"** – Fecha estimada de entrega en ficha de producto
+# Módulo PrestaShop: zeyvro_deliverydate
+**«Recíbelo el día»** – fecha estimada de entrega en la ficha de producto
 
-Versión: 2.0.5 · Compatible: PrestaShop 8.0.0+ · Autor: Zeyvro  <!-- corregido 2026-09-03: decía 1.0.0 -->
+Versión: 2.0.7 · Compatible: PrestaShop 8.0.0 – 9.1.3 · Licencia: MIT (gratis) · Autor: Zeyvro
 
 ---
 
 ## ¿Qué hace?
 
-Muestra bajo el botón de "Añadir al carrito" un mensaje del tipo:
+En la ficha de producto, en el hook `displayProductAdditionalInfo` (junto al botón «Añadir al carrito» en los temas
+del núcleo), muestra un bloque del tipo:
 
-> 🚚 **Recíbelo el lunes 24 de febrero**
+> 🚚 **Recíbelo el** lunes 24 – miércoles 26 de febrero
 
-El mensaje varía según el estado de disponibilidad del producto:
+El bloque cambia según la disponibilidad del producto:
 
-| Estado | Mensaje | Días |
-|--------|---------|------|
-| En stock | 🚚 Recíbelo el [fecha] | 1-2 días laborables |
-| Sin stock (permite compra) | 🚚 Recíbelo el [fecha min] – [fecha max] | 3-5 días laborables |
-| Agotado | ⊘ Agotado | — |
+| Estado | Cuándo | Qué muestra (valores por defecto) |
+|---|---|---|
+| `fast` | hay stock (`quantity > 0`) | 🚚 «Recíbelo el» + fecha, a 1-2 días laborables |
+| `slow` | sin stock, pero el producto admite pedidos sin stock | 📦 «Recíbelo entre el» + fecha, a 3-5 días laborables |
+| `out` | sin stock y sin pedidos, o producto no disponible para pedido | ⊘ «Agotado - Consultar disponibilidad» |
 
-No se cuentan **sábados ni domingos**. Los festivos son configurables desde el back-office.
+Si la fecha mínima y la máxima coinciden, se muestra una sola fecha; si no, el rango «mín – máx».
+No se cuentan sábados ni domingos, y se saltan los festivos que configures.
+
+«Admite pedidos sin stock» es la disponibilidad real de PrestaShop: `Product::isAvailableWhenOutOfStock()`, que
+aplica la opción de la tienda cuando el producto tiene «Por defecto» en «Cuando no hay stock» (desde la 2.0.7).
+
+El módulo **solo se muestra en la ficha de producto** (qué cambió en la 2.0.7: `CHANGELOG.md`).
 
 ---
 
 ## Instalación
 
-1. Sube la carpeta `deliverydate/` a `/modules/` de tu PrestaShop.
-2. Ve a **Módulos → Gestor de módulos**, busca "Recíbelo el día" e instala.
-3. El módulo se enganchará automáticamente en:
-   - `displayProductButtons` (justo debajo del carrito) ← **preferido**
-   - `displayProductAdditionalInfo` (como fallback)
+1. En el back-office: **Módulos → Gestor de módulos → Subir un módulo** y sube `zeyvro_deliverydate-2.0.7.zip`.
+2. Instala «Zeyvro Delivery Date» y pulsa **Configurar**.
+3. Al instalar, el módulo registra los hooks `header`, `displayProductAdditionalInfo` y `displayProductButtons`
+   y guarda los valores por defecto de su configuración.
+
+Para actualizar desde una versión anterior, sube el ZIP nuevo sin desinstalar: se conservan todos los ajustes.
 
 ---
 
-## Configuración (Back-office)
+## Configuración (Módulos → Zeyvro Delivery Date → Configurar)
 
-`Módulos → Configurar → Recíbelo el día`
+El panel (`views/templates/admin/config.tpl`) tiene cuatro secciones y una vista previa de los tres estados:
 
-| Campo | Descripción | Ejemplo |
-|-------|-------------|---------|
-| Hora límite de pedido | Pedidos antes de esta hora cuentan hoy | `16` (16:00) |
-| Texto entrega rápida | Prefijo del mensaje rápido | `Recíbelo el` |
-| Texto entrega normal | Prefijo del mensaje lento | `Recíbelo el` |
-| Texto agotado | Texto cuando no hay stock | `Agotado` |
-| Festivos | Fechas sin reparto (YYYY-MM-DD) | `2025-12-25, 2026-01-01` |
+1. **Dónde mostrar el bloque**: ficha de producto sí / no.
+2. **Comportamiento**: hora límite de pedido (formato 24 h; a partir de esa hora el cálculo empieza al día
+   siguiente) y festivos (`AAAA-MM-DD`, uno por línea o separados por comas).
+3. **Diseño general**: tamaño de letra, radio y grosor del borde, relleno, mostrar icono, fecha en negrita.
+4. **Estados** (`fast`, `slow`, `out`): texto, icono, días mínimo y máximo, colores de fondo, borde y texto, y negrita.
 
----
-
-## Personalización del estado de disponibilidad
-
-Por defecto el módulo usa el **stock nativo de PrestaShop**:
-
-- `quantity > 0` → Estado 1 (1-2 días)
-- `quantity <= 0` + `allow_oosp = true` → Estado 2 (3-5 días)
-- Sin stock y sin compra disponible → Estado 3 (Agotado)
-
-### Integrar con estados personalizados de Zeyvro
-
-Si en Zeyvro tienes un campo personalizado (por ejemplo una **Feature** o atributo de producto con valores `1`, `2`, `3`), edita el método `getDeliveryState()` en `deliverydate.php`:
-
-```php
-private function getDeliveryState($id_product, $params)
-{
-    // Ejemplo: leer Feature con id_feature = 5
-    $id_feature = 5;
-    $values = ProductFeature::getFeatureValuesWithLang(
-        $this->context->language->id,
-        $id_product
-    );
-    foreach ($values as $v) {
-        if ((int)$v['id_feature'] === $id_feature) {
-            return (int)$v['value']; // Devuelve 1, 2 ó 3
-        }
-    }
-    return 3; // Por defecto agotado si no hay valor
-}
-```
-
-También puedes usar un campo del producto personalizado con el módulo **prestaedit** o directamente la columna `availability` si la tienes definida.
+Los textos del panel y la fecha están en español.
 
 ---
 
-## Personalizar el CSS
+## Ficha técnica — medida del código 2.0.7
 
-El archivo `views/css/deliverydate.css` usa clases BEM sencillas:
-
-```css
-.delivery-date--fast   /* verde: 1-2 días */
-.delivery-date--slow   /* amarillo: 3-5 días */
-.delivery-date--out    /* rojo: agotado */
-```
-
-Puedes sobreescribir en tu tema hijo sin modificar el módulo.
-
----
-
-## Estructura de archivos
-
-```
-deliverydate/
-├── deliverydate.php                         ← Clase principal del módulo
-├── logo.png                                 ← Icono (32×32 px)
-├── README.md
-├── views/
-│   ├── css/
-│   │   └── deliverydate.css                ← Estilos frontend
-│   └── templates/
-│       └── hook/
-│           └── deliverydate.tpl            ← Template Smarty
-```
-
----
-
-## Notas técnicas
-
-- **No depende de JavaScript** para el cálculo de fechas; todo se calcula en PHP en el servidor.
-- Compatible con productos **con combinaciones** (el estado se hereda del producto padre).
-- Usa la zona horaria del servidor PHP (`date_default_timezone_set` de tu PS).
-- Si necesitas soporte para **festivos por región**, puedes extender `getHolidaysList()` filtrando por el país del cliente (`$this->context->country`).
-
----
-
-<!-- ZV-FICHA-MEDIDA:INI -->
-## Ficha técnica — ✅ MEDIDA DEL CÓDIGO 2026-09-03
-
-> Todo lo de esta sección sale de leer el código de la versión **2.0.5** en disco.
-> Fichero principal: `zeyvro_deliverydate.php`.
-
-### Qué hace (respaldado por el código)
-
-- Calcula y muestra una fecha estimada de entrega en la ficha de producto, listados y busqueda, segun los flags `DD_SHOW_*`.
-- Clasifica cada producto en tres estados (`resolveState`, lineas 320-344): **`fast`** si `quantity > 0`; **`slow`** si no hay stock pero el producto admite pedido sin stock (`out_of_stock`); **`out`** en el resto.
-- La fecha se calcula con `DD_CUTOFF_HOUR` (lineas 349-358): si la hora actual ya paso el corte, el conteo arranca al dia siguiente.
-- Salta fines de semana y los festivos de `DD_HOLIDAYS` mediante `nextWorkday()` e `isNonWorkday()` (lineas 372-386).
-- Los colores del bloque se leen con claves compuestas en runtime: `Configuration::get('DD_' . strtoupper($state) . '_BG')` y equivalentes `_BORDER`, `_COLOR`, `_BOLD` (lineas 292-295).
+Fichero principal: `zeyvro_deliverydate.php`. Las líneas son de la versión 2.0.7.
 
 ### Hooks
 
-| Hook registrado | Método que lo implementa |
-|---|---|
-| `header` | `hookHeader()` |
-| `displayProductAdditionalInfo` | `hookDisplayProductAdditionalInfo()` |
-| `displayProductButtons` | `hookDisplayProductButtons()` |
-| `displayProductPriceBlock` | `hookDisplayProductPriceBlock()` |
+| Hook registrado (`install()`, :55-67) | Método | Qué hace |
+|---|---|---|
+| `header` | `hookHeader()` :195-198 | carga `views/css/deliverydate.css` |
+| `displayProductAdditionalInfo` | `hookDisplayProductAdditionalInfo()` :203-210 | pinta el bloque si `DD_SHOW_PRODUCT` está activo |
+| `displayProductButtons` | `hookDisplayProductButtons()` :216-219 | devuelve vacío a propósito, para no pintar el bloque dos veces |
 
-### Ajustes de configuración (nombre exacto de la clave)
+### Métodos
+
+| Método | Líneas | Qué hace |
+|---|---|---|
+| `getContent()` | :116-166 | guarda el formulario (`submit_deliverydate`) y pinta el panel |
+| `getConfigValues()` | :168-189 | lee las claves del panel |
+| `renderDeliveryInfo($params, $context)` | :225-253 | calcula estado, textos y fechas del producto de `$params['product']` |
+| `renderBlock(...)` | :255-284 | monta el estilo en línea y pinta `views/templates/hook/deliverydate.tpl` |
+| `getDeliveryState($product)` | :286-313 | devuelve `fast`, `slow` o `out` |
+| `getDeliveryDate($daysOffset)` | :315-329 | aplica la hora de corte y cuenta días laborables |
+| `nextWorkday()` / `isNonWorkday()` | :331-346 / :348-355 | saltan fines de semana y festivos |
+| `getHolidaysList()` | :357-372 | lee `DD_HOLIDAYS` y se queda con las fechas `AAAA-MM-DD` válidas |
+| `formatDateSpanish()` | :374-381 | «lunes 24 de febrero» |
+| `runAutoUpgrade()` | :385-458 | ejecuta los `upgrade/*.php` pendientes en el back-office, salvo en la gestión de módulos |
+
+### Clases CSS del bloque (`views/templates/hook/deliverydate.tpl`, estilos en `views/css/deliverydate.css`)
+
+`.dd-wrapper` (contenedor) con `.dd--fast`, `.dd--slow` o `.dd--out` según el estado y `.dd--ctx-product`;
+dentro, `.dd-icon`, `.dd-text` (`.dd-text--out` en agotado), `.dd-label` y `.dd-date`.
+
+### Claves de configuración
 
 | Clave `Configuration::` | Para qué |
 |---|---|
 | `DD_SHOW_PRODUCT` | mostrar el bloque en la ficha de producto |
-| `DD_SHOW_LISTING` | mostrarlo en listados |
-| `DD_SHOW_SEARCH` | mostrarlo en resultados de busqueda |
-| `DD_SHOW_ICON` | mostrar el icono |
-| `DD_CUTOFF_HOUR` | hora de corte; a partir de ella el calculo empieza al dia siguiente |
-| `DD_HOLIDAYS` | lista de festivos `Y-m-d` que se saltan al contar dias habiles |
-| `DD_DAYS_FAST_MIN / DD_DAYS_FAST_MAX` | rango de dias para el estado `fast` (hay stock) |
-| `DD_DAYS_SLOW_MIN / DD_DAYS_SLOW_MAX` | rango de dias para el estado `slow` (sin stock pero se permite pedido) |
+| `DD_CUTOFF_HOUR` | hora de corte (0-23) |
+| `DD_HOLIDAYS` | festivos `AAAA-MM-DD` |
+| `DD_DAYS_FAST_MIN / DD_DAYS_FAST_MAX` | días laborables del estado `fast` |
+| `DD_DAYS_SLOW_MIN / DD_DAYS_SLOW_MAX` | días laborables del estado `slow` |
 | `DD_LABEL_FAST / DD_LABEL_SLOW / DD_LABEL_OUT` | texto de cada estado |
 | `DD_ICON_FAST / DD_ICON_SLOW / DD_ICON_OUT` | icono de cada estado |
 | `DD_FAST_BG / DD_SLOW_BG / DD_OUT_BG` | color de fondo por estado |
-| `DD_FAST_COLOR / DD_SLOW_COLOR / DD_OUT_COLOR` | color de texto por estado |
 | `DD_FAST_BORDER / DD_SLOW_BORDER / DD_OUT_BORDER` | color de borde por estado |
+| `DD_FAST_COLOR / DD_SLOW_COLOR / DD_OUT_COLOR` | color de texto por estado |
 | `DD_FAST_BOLD / DD_SLOW_BOLD / DD_OUT_BOLD` | negrita por estado |
-| `DD_DATE_BOLD` | poner la fecha en negrita |
-| `DD_FONT_SIZE` | tamano de fuente |
-| `DD_BORDER_RADIUS / DD_BORDER_WIDTH` | radio y grosor del borde |
-| `DD_PADDING_V / DD_PADDING_H` | padding vertical y horizontal |
-| `ZEYVRODELIVERYDATE_VERSION` | version instalada, para `upgrade/` |
-| `ZEYVRO_PROMO_FEED_CACHE` | cache del feed de cards promocionales Zeyvro (la pone el trait compartido) |
-| `ZEYVRO_PROMO_FEED_TS` | timestamp de ese cache (trait compartido) |
+| `DD_SHOW_ICON` / `DD_DATE_BOLD` | mostrar icono / fecha en negrita |
+| `DD_FONT_SIZE` | tamaño de letra en `rem` |
+| `DD_BORDER_RADIUS / DD_BORDER_WIDTH` | radio y grosor del borde en px |
+| `DD_PADDING_V / DD_PADDING_H` | relleno vertical y horizontal en px |
+| `ZEYVRODELIVERYDATE_VERSION` | versión instalada, para `runAutoUpgrade()` |
 
-### Compatibilidad, licencia y motor de licencia
+32 claves `DD_*` más la de versión. Quien actualice desde la 2.0.6 o anterior conserva además las 2 claves de la
+opción retirada en la 2.0.7, que el módulo ya no lee (`CHANGELOG.md`).
 
-| Dato | Valor medido |
+### Datos y desinstalación
+
+- No crea tablas propias.
+- `uninstall()` (:69-72) solo llama al del núcleo: la configuración `DD_*` se conserva para una reinstalación.
+
+### Compatibilidad y licencia
+
+| Dato | Valor |
 |---|---|
-| `ps_versions_compliancy` | `'min' => '8.0.0', 'max' => _PS_VERSION_   <- **constante, no literal**: a diferencia de sus hermanos usa `_PS_VERSION_` como techo` |
-| Licencia | MIT, fichero `LICENSE` presente |
-| `ZV_LICENSE_TYPE` | `'free'` |
-| `LICENSE_ENABLED` | no declarada |
-| Motor de licencia LemonSqueezy | **No** |
-| `ZeyvroModuleTrait` | `use ZeyvroModuleTrait` - aporta menu padre Zeyvro, tab hijo, auto-reparacion de tabs y cards promocionales |
-| Tab en el menú Zeyvro | No crea tab propio (`ZV_TAB_CLASS` vacia); la configuracion se sirve desde `getContent()` |
-| `ZV_ADS_VARIANT` | `free` |
+| `ps_versions_compliancy` | `'min' => '8.0.0', 'max' => '9.1.3'` (:34-37) |
+| Licencia | MIT, fichero `LICENSE` |
+| `ZV_LICENSE_TYPE` | `'free'` (:25), sin motor de licencia |
+| Pestaña en el menú Zeyvro | no (`ZV_TAB_CLASS` vacía, :19); la configuración está en «Configurar» del módulo |
 
-### Estructura relevante
+### Actualizaciones (`upgrade/`)
 
-- `views/templates/hook/deliverydate.tpl` - bloque que se pinta en front
-- `views/templates/admin/config.tpl` - pantalla de ajustes
-- `upgrade/` - scripts 2.0.2 -> 2.0.5
+- `upgrade-2.0.2.php` a `upgrade-2.0.5.php`: limpian la caché del módulo.
+- `upgrade-2.0.6.php`: invalida en OPcache solo los `.php` del módulo.
+- `upgrade-2.0.7.php`: desregistra el hook de la opción retirada, conserva sus 2 claves e invalida en OPcache los
+  `.php` del módulo.
 
-### Afirmaciones que el código SÍ respalda
+### Lo que el código NO hace
 
-> Lista de contraste para auditar contenido de marketing. Si una afirmación no está aquí, el código no la respalda.
-
-- Muestra fecha estimada de entrega en ficha de producto, listado y busqueda.
-- Distingue 3 estados por stock: `fast`, `slow`, `out`.
-- Respeta hora de corte configurable y salta fines de semana y festivos.
-- Es **totalmente personalizable en apariencia**: 34 claves `DD_*` de color, texto, icono, borde, padding y tamano.
-- No crea tablas **propias**. Buscado en las 4 rutas (`sql/`, fichero principal, `controllers/`, `classes/`): 0 tablas del modulo. Solo aparecen las del nucleo `access` y `authorization_role`, referenciadas por `classes/ZeyvroModuleTrait.php:208`.
-- Sin motor de licencia (`ZV_LICENSE_TYPE='free'`).
-
-### No deducible del código
-
-- Los plazos por transportista o por zona: el modulo no lee `carrier` ni `zone`; los rangos `DD_DAYS_*` son globales.
-- Cualquier cifra de conversion asociada al modulo: no hay tracking ni analitica en el codigo.
-<!-- ZV-FICHA-MEDIDA:FIN -->
+- No distingue transportista ni zona: los días `DD_DAYS_*` son globales.
+- No es multidioma: un texto por estado para todos los idiomas y la fecha siempre en español.
+- No se muestra en listados, categorías ni búsqueda.

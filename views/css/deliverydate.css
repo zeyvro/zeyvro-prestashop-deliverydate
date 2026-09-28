@@ -15,13 +15,6 @@
     transition: opacity 0.2s;
 }
 
-/* Listado: más compacto */
-.dd--ctx-listing {
-    margin: 6px 0 4px;
-    font-size: 0.82rem !important;
-    padding: 6px 10px !important;
-}
-
 .dd-icon {
     font-size: 1.15em;
     line-height: 1;

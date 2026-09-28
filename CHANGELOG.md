@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.0.7 — 2026-09-28
+
+### Corregido (ES)
+- **Producto agotado que no admite pedidos mostrado con fecha de entrega.** Con el valor de producto «por defecto» en «Cuando no hay stock» (el de todo producto nuevo) y la tienda configurada para denegar pedidos sin stock, la ficha mostraba «Recíbelo entre el…» en lugar de «Agotado». Causa: el estado se calculaba con el valor crudo del producto (`out_of_stock` = 2), que se leía como «admite pedidos». Ahora se usa la disponibilidad real de PrestaShop (`Product::isAvailableWhenOutOfStock()`, que aplica la configuración de la tienda).
+- **Se quita la opción «Listados y categorías» / «Resultados de búsqueda» del panel.** Los temas del núcleo (classic y hummingbird, PrestaShop 8.0-9.1) solo llaman al hook `displayProductPriceBlock` (tipo `after_price`) en la ficha de producto, así que en listados y búsqueda el bloque no aparecía nunca. Se quitan las dos casillas, el código que las pintaba y el hook `displayProductPriceBlock`.
+- `upgrade/upgrade-2.0.7.php`: desregistra `displayProductPriceBlock`. Las claves `DD_SHOW_LISTING` y `DD_SHOW_SEARCH` se conservan (el módulo ya no las lee). Invalida en OPcache solo los `.php` del módulo. Sin cambios de esquema. Idempotente.
+- Compatibilidad anunciada: hasta PrestaShop 9.1.3, la versión más alta probada (antes anunciaba cualquier versión futura).
+- README reescrito para describir el código real.
+
+### Fixed (EN)
+- **Out-of-stock product that denies orders shown with a delivery date.** With the product's "Default" value for "When out of stock" (the one every new product gets) and the shop set to deny orders when out of stock, the product page showed "Recíbelo entre el…" instead of "Agotado". Cause: the state was computed from the product's raw value (`out_of_stock` = 2), read as "allows orders". It now uses PrestaShop's actual availability (`Product::isAvailableWhenOutOfStock()`, which applies the shop setting).
+- **The "Listings and categories" / "Search results" option is removed from the panel.** Core themes (classic and hummingbird, PrestaShop 8.0-9.1) only call the `displayProductPriceBlock` hook (type `after_price`) on the product page, so the block never appeared in listings or search. The two checkboxes, the code that rendered them and the `displayProductPriceBlock` hook are removed.
+- `upgrade/upgrade-2.0.7.php`: unregisters `displayProductPriceBlock`. The `DD_SHOW_LISTING` and `DD_SHOW_SEARCH` keys are kept (the module no longer reads them). Invalidates only the module's own `.php` files in OPcache. No schema change. Idempotent.
+- Declared compatibility: up to PrestaShop 9.1.3, the highest tested version (it used to declare any future version).
+- README rewritten to describe the actual code.
+
 ## 2.0.6 — 2026-09-12
 
 ### Corregido (ES)

@@ -228,20 +228,6 @@ hr.dd-sep { border: none; border-top: 1px solid #e8eaed; margin: 14px 0; }
                         <small>Debajo del botón añadir al carrito</small>
                     </div>
                 </label>
-                <label class="dd-toggle">
-                    <input type="checkbox" name="DD_SHOW_LISTING" value="1" {if $DD_SHOW_LISTING}checked{/if}>
-                    <div>
-                        <span>📋 Listados y categorías</span>
-                        <small>En las tarjetas de producto</small>
-                    </div>
-                </label>
-                <label class="dd-toggle">
-                    <input type="checkbox" name="DD_SHOW_SEARCH" value="1" {if $DD_SHOW_SEARCH}checked{/if}>
-                    <div>
-                        <span>🔍 Resultados de búsqueda</span>
-                        <small>En la página de resultados</small>
-                    </div>
-                </label>
             </div>
         </div>
     </div>

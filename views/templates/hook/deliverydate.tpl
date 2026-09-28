@@ -14,7 +14,7 @@
  *}
 {**
  * deliverydate.tpl v2
- * Bloque "Recíbelo el [día]" en ficha y listados.
+ * Bloque "Recíbelo el [día]" en la ficha de producto.
  *}
 <div class="dd-wrapper dd--{$dd_state|escape:'html':'UTF-8'} dd--ctx-{$dd_context|escape:'html':'UTF-8'}" style="{$dd_style|escape:'html':'UTF-8'}">
 
