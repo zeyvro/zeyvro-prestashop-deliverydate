@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.0.8 — 2026-09-30
+
+### Corregido (ES)
+- **La hoja de estilos del bloque no cargaba en PrestaShop 9.1.3.** El módulo se registraba en los hooks con su nombre antiguo (`header` y `displayProductButtons`). PrestaShop 9.1.3 crea para esos nombres hooks nuevos en lugar de usar `displayHeader`, y al pintar la cabecera no ejecuta lo enganchado a `header`: `views/css/deliverydate.css` no salía ni en la ficha ni en la portada (el bloque sí salía, sin sus estilos de hoja). En PrestaShop 8.0-9.0 no pasaba.
+- El módulo se registra ahora en `displayHeader` y `displayProductAdditionalInfo`. El hook `displayProductButtons` ya no se registra: su método devolvía vacío y no pintaba nada.
+- `hookDisplayHeader()` carga la hoja de estilos. `hookHeader()` y `hookDisplayProductButtons()` se conservan para las instalaciones anteriores hasta que corre el upgrade.
+- `upgrade/upgrade-2.0.8.php`: desengancha el módulo de `header` y `displayProductButtons` y lo registra en `displayHeader`. Invalida en OPcache solo los `.php` del módulo. Sin cambios de esquema ni de configuración. Idempotente.
+
+### Fixed (EN)
+- **The block's stylesheet did not load on PrestaShop 9.1.3.** The module registered its hooks under their legacy names (`header` and `displayProductButtons`). PrestaShop 9.1.3 creates new hooks for those names instead of using `displayHeader`, and when rendering the header it does not run what is attached to `header`: `views/css/deliverydate.css` was missing on both the product page and the home page (the block itself was rendered, without its stylesheet). PrestaShop 8.0-9.0 was not affected.
+- The module now registers on `displayHeader` and `displayProductAdditionalInfo`. The `displayProductButtons` hook is no longer registered: its method returned an empty string and rendered nothing.
+- `hookDisplayHeader()` loads the stylesheet. `hookHeader()` and `hookDisplayProductButtons()` are kept for older installations until the upgrade runs.
+- `upgrade/upgrade-2.0.8.php`: unregisters the module from `header` and `displayProductButtons` and registers it on `displayHeader`. Invalidates only the module's own `.php` files in OPcache. No schema or configuration change. Idempotent.
+
 ## 2.0.7 — 2026-09-28
 
 ### Corregido (ES)

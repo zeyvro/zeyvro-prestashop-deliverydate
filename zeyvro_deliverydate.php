@@ -28,7 +28,7 @@ class Zeyvro_Deliverydate extends Module
     {
         $this->name = 'zeyvro_deliverydate';
         $this->tab = 'front_office_features';
-        $this->version = '2.0.7';
+        $this->version = '2.0.8';
         $this->author = 'Zeyvro';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = [
@@ -56,8 +56,7 @@ class Zeyvro_Deliverydate extends Module
     {
         $ok = parent::install()
             && $this->registerHook('displayProductAdditionalInfo')
-            && $this->registerHook('displayProductButtons')
-            && $this->registerHook('header')
+            && $this->registerHook('displayHeader')
             && $this->installConfig();
         if ($ok) {
             $this->clearAllCaches();
@@ -192,9 +191,18 @@ class Zeyvro_Deliverydate extends Module
      * HOOKS FRONT
      * --------------------------------------------------------------------- */
 
-    public function hookHeader()
+    public function hookDisplayHeader()
     {
         $this->context->controller->addCSS($this->_path . 'views/css/deliverydate.css');
+    }
+
+    /**
+     * Alias de hookDisplayHeader() para instalaciones anteriores a la 2.0.8, que siguen enganchadas al nombre
+     * antiguo `header` hasta que corre upgrade-2.0.8.php.
+     */
+    public function hookHeader()
+    {
+        $this->hookDisplayHeader();
     }
 
     /**
@@ -210,8 +218,8 @@ class Zeyvro_Deliverydate extends Module
     }
 
     /**
-     * Ficha de producto - hook alternativo (algunos temas usan este)
-     * Lo dejamos vacío para evitar duplicados
+     * Hook antiguo de la ficha: desde la 2.0.8 ya no se registra (upgrade-2.0.8.php lo desengancha).
+     * El método se queda, vacío, para instalaciones anteriores hasta que corre el upgrade.
      */
     public function hookDisplayProductButtons($params)
     {
