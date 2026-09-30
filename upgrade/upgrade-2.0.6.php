@@ -42,7 +42,7 @@ function upgrade_module_2_0_6($module)
         if (!$ok) {
             PrestaShopLogger::addLog(
                 'zeyvro_deliverydate upgrade 2.0.6: OPcache not invalidated, the server may still serve the old code',
-                2, null, 'zeyvro_deliverydate', 0, true
+                2, null, 'ZeyvroDeliverydate', 0, true
             );
         }
     }

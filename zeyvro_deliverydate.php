@@ -435,7 +435,7 @@ class Zeyvro_Deliverydate extends Module
                         if (function_exists($fn) && !$fn($this)) {
                             PrestaShopLogger::addLog(
                                 'zeyvro_deliverydate: upgrade script ' . $sv . ' failed',
-                                3, null, 'zeyvro_deliverydate', 0, true
+                                3, null, 'ZeyvroDeliverydate', 0, true
                             );
 
                             return;
@@ -452,7 +452,7 @@ class Zeyvro_Deliverydate extends Module
         } catch (Throwable $t) {
             PrestaShopLogger::addLog(
                 'zeyvro_deliverydate auto-upgrade error: ' . $t->getMessage(),
-                3, null, 'zeyvro_deliverydate', 0, true
+                3, null, 'ZeyvroDeliverydate', 0, true
             );
         }
     }

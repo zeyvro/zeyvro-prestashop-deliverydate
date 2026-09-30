@@ -28,7 +28,7 @@ function upgrade_module_2_0_7($module)
     if (!$module->unregisterHook('displayProductPriceBlock')) {
         PrestaShopLogger::addLog(
             'zeyvro_deliverydate upgrade 2.0.7: displayProductPriceBlock not unregistered',
-            2, null, 'zeyvro_deliverydate', 0, true
+            2, null, 'ZeyvroDeliverydate', 0, true
         );
     }
     if (filter_var(ini_get('opcache.enable'), FILTER_VALIDATE_BOOLEAN)) {
@@ -52,7 +52,7 @@ function upgrade_module_2_0_7($module)
         if (!$ok) {
             PrestaShopLogger::addLog(
                 'zeyvro_deliverydate upgrade 2.0.7: OPcache not invalidated, the server may still serve the old code',
-                2, null, 'zeyvro_deliverydate', 0, true
+                2, null, 'ZeyvroDeliverydate', 0, true
             );
         }
     }

@@ -8,6 +8,7 @@
 - `upgrade/upgrade-2.0.7.php`: desregistra `displayProductPriceBlock`. Las claves `DD_SHOW_LISTING` y `DD_SHOW_SEARCH` se conservan (el módulo ya no las lee). Invalida en OPcache solo los `.php` del módulo. Sin cambios de esquema. Idempotente.
 - Compatibilidad anunciada: hasta PrestaShop 9.1.3, la versión más alta probada (antes anunciaba cualquier versión futura).
 - README reescrito para describir el código real.
+- Registro de PrestaShop (`PrestaShopLogger::addLog`): `object_type` pasa de `zeyvro_deliverydate` a `ZeyvroDeliverydate` (sin guion bajo; PrestaShop 8.0.x lo valida con `isName`).
 
 ### Fixed (EN)
 - **Out-of-stock product that denies orders shown with a delivery date.** With the product's "Default" value for "When out of stock" (the one every new product gets) and the shop set to deny orders when out of stock, the product page showed "Recíbelo entre el…" instead of "Agotado". Cause: the state was computed from the product's raw value (`out_of_stock` = 2), read as "allows orders". It now uses PrestaShop's actual availability (`Product::isAvailableWhenOutOfStock()`, which applies the shop setting).
@@ -15,6 +16,7 @@
 - `upgrade/upgrade-2.0.7.php`: unregisters `displayProductPriceBlock`. The `DD_SHOW_LISTING` and `DD_SHOW_SEARCH` keys are kept (the module no longer reads them). Invalidates only the module's own `.php` files in OPcache. No schema change. Idempotent.
 - Declared compatibility: up to PrestaShop 9.1.3, the highest tested version (it used to declare any future version).
 - README rewritten to describe the actual code.
+- PrestaShop log (`PrestaShopLogger::addLog`): `object_type` changes from `zeyvro_deliverydate` to `ZeyvroDeliverydate` (no underscore; PrestaShop 8.0.x validates it with `isName`).
 
 ## 2.0.6 — 2026-09-12
 
