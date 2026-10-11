@@ -232,6 +232,39 @@ hr.dd-sep { border: none; border-top: 1px solid #e8eaed; margin: 14px 0; }
         </div>
     </div>
 
+    {* ===== SECCIÓN 1-bis: CARRITO, CHECKOUT Y CORREOS (v2.0.14) ===== *}
+    <div class="dd-section" id="zvddCartMail">
+        <div class="dd-section__header">
+            <span class="dd-section__icon">🧾</span>
+            <h3>Carrito, checkout y correos del pedido</h3>
+        </div>
+        <div class="dd-section__body">
+            <div class="dd-grid-3">
+                <label class="dd-toggle">
+                    <input type="checkbox" name="DD_SHOW_CART" value="1" {if $DD_SHOW_CART}checked{/if}>
+                    <div>
+                        <span>🛍️ Carrito</span>
+                        <small>Fecha estimada de todo el pedido, bajo la lista de productos</small>
+                    </div>
+                </label>
+                <label class="dd-toggle">
+                    <input type="checkbox" name="DD_SHOW_CHECKOUT" value="1" {if $DD_SHOW_CHECKOUT}checked{/if}>
+                    <div>
+                        <span>💳 Checkout</span>
+                        <small>En el paso de envío, tras la lista de transportistas</small>
+                    </div>
+                </label>
+                <label class="dd-toggle">
+                    <input type="checkbox" name="DD_SHOW_EMAIL" value="1" {if $DD_SHOW_EMAIL}checked{/if}>
+                    <div>
+                        <span>✉️ Correo de confirmación</span>
+                        <small>Fecha estimada al pie del correo de confirmación del pedido, en el idioma del cliente</small>
+                    </div>
+                </label>
+            </div>
+        </div>
+    </div>
+
     {* ===== SECCIÓN 2: COMPORTAMIENTO ===== *}
     <div class="dd-section">
         <div class="dd-section__header">

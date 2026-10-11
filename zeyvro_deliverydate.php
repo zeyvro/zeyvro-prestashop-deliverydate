@@ -28,7 +28,9 @@ class Zeyvro_Deliverydate extends Module
     public const ZV_SCHEMA_TABV = 'A';
     public const ZV_SCHEMA_KEY = 'ZEYVRODELIVERYDATE_TABV';
     public const ZV_LICENSE_TYPE = 'free';
-    public const ZV_HOOKS = ['displayHeader', 'displayProductAdditionalInfo'];     // auto-reparados por zvEnsureHooks en la siguiente carga del BO
+    // v2.0.14 — plantillas de correo del pedido a las que se añade la fecha estimada (nombre de la plantilla de PrestaShop).
+    public const ZV_EMAIL_TEMPLATES = ['order_conf'];
+    public const ZV_HOOKS = ['displayHeader', 'displayProductAdditionalInfo', 'displayShoppingCartFooter', 'displayAfterCarrier', 'actionEmailAddAfterContent'];     // auto-reparados por zvEnsureHooks en la siguiente carga del BO
     // v2.0.12 — módulos que ya ponen datos estructurados de la ficha: si alguno está activo, no se añade el JSON-LD de envío.
     public const ZV_SCHEMA_OTHER_MODULES = ['adpmicrodatos'];
 
@@ -36,7 +38,7 @@ class Zeyvro_Deliverydate extends Module
     {
         $this->name = 'zeyvro_deliverydate';
         $this->tab = 'front_office_features';
-        $this->version = '2.0.13';
+        $this->version = '2.0.16';
         $this->author = 'Zeyvro';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = [
@@ -65,6 +67,9 @@ class Zeyvro_Deliverydate extends Module
         $ok = parent::install()
             && $this->registerHook('displayProductAdditionalInfo')
             && $this->registerHook('displayHeader')
+            && $this->registerHook('displayShoppingCartFooter')
+            && $this->registerHook('displayAfterCarrier')
+            && $this->registerHook('actionEmailAddAfterContent')
             && $this->installConfig();
         if ($ok) {
             $this->clearAllCaches();
@@ -115,6 +120,9 @@ class Zeyvro_Deliverydate extends Module
         Configuration::updateValue('DD_SCHEMA_SHIPPING', 1);
         Configuration::updateValue('DD_HANDLING_DAYS', 1);
         Configuration::updateValue('DD_CARRIER_RULES', '{}');
+        Configuration::updateValue('DD_SHOW_CART', 1);
+        Configuration::updateValue('DD_SHOW_CHECKOUT', 1);
+        Configuration::updateValue('DD_SHOW_EMAIL', 1);
 
         return true;
     }
@@ -163,6 +171,9 @@ class Zeyvro_Deliverydate extends Module
             Configuration::updateValue('DD_SCHEMA_SHIPPING', Tools::getValue('DD_SCHEMA_SHIPPING') ? 1 : 0);
             Configuration::updateValue('DD_HANDLING_DAYS', max(0, min(30, (int) Tools::getValue('DD_HANDLING_DAYS'))));
             Configuration::updateValue('DD_CARRIER_RULES', $this->sanitizeCarrierRules(Tools::getValue('dd_carrier')));
+            Configuration::updateValue('DD_SHOW_CART', Tools::getValue('DD_SHOW_CART') ? 1 : 0);
+            Configuration::updateValue('DD_SHOW_CHECKOUT', Tools::getValue('DD_SHOW_CHECKOUT') ? 1 : 0);
+            Configuration::updateValue('DD_SHOW_EMAIL', Tools::getValue('DD_SHOW_EMAIL') ? 1 : 0);
 
             $output .= $this->displayConfirmation($this->l('Configuración guardada correctamente.'));
         }
@@ -195,6 +206,7 @@ class Zeyvro_Deliverydate extends Module
             'DD_FONT_SIZE', 'DD_BORDER_RADIUS', 'DD_BORDER_WIDTH',
             'DD_PADDING_V', 'DD_PADDING_H', 'DD_SHOW_ICON', 'DD_DATE_BOLD',
             'DD_SCHEMA_SHIPPING', 'DD_HANDLING_DAYS',
+            'DD_SHOW_CART', 'DD_SHOW_CHECKOUT', 'DD_SHOW_EMAIL',
         ];
         $v = [];
         foreach ($keys as $key) {
@@ -207,6 +219,58 @@ class Zeyvro_Deliverydate extends Module
     /* -----------------------------------------------------------------------
      * HOOKS FRONT
      * --------------------------------------------------------------------- */
+
+    /**
+     * v2.0.14 — Carrito: bloque con la fecha estimada de todo el pedido (DD_SHOW_CART).
+     */
+    public function hookDisplayShoppingCartFooter($params)
+    {
+        return Configuration::get('DD_SHOW_CART') ? $this->renderCartInfo($params['cart'] ?? null, 'cart') : '';
+    }
+
+    /**
+     * v2.0.14 — Checkout, paso de envío (tras la lista de transportistas): el mismo bloque (DD_SHOW_CHECKOUT).
+     */
+    public function hookDisplayAfterCarrier($params)
+    {
+        return Configuration::get('DD_SHOW_CHECKOUT') ? $this->renderCartInfo($params['cart'] ?? null, 'checkout') : '';
+    }
+
+    /**
+     * v2.0.14 — Correos del pedido (ZV_EMAIL_TEMPLATES): añade la fecha estimada al HTML y al texto plano, en el
+     * idioma del correo (DD_SHOW_EMAIL). Sin carrito en el contexto (pedido creado desde el BO) no añade nada.
+     */
+    public function hookActionEmailAddAfterContent($params)
+    {
+        if (!Configuration::get('DD_SHOW_EMAIL')
+            || !in_array((string) ($params['template'] ?? ''), self::ZV_EMAIL_TEMPLATES, true)
+            || !isset($params['template_html'])
+        ) {
+            return;
+        }
+        $iso = Language::getIsoById((int) ($params['id_lang'] ?? 0));
+        $data = $this->cartBlockData($this->context->cart ?? null, $iso ? (string) $iso : null);
+        if ($data === null) {
+            return;
+        }
+        $st = strtoupper($data['state']);
+        $esc = function ($v) {
+            return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+        };
+        $icon = Configuration::get('DD_SHOW_ICON') && $data['icon'] !== '' ? $esc($data['icon']) . ' ' : '';
+        $date = $data['date'] !== '' ? ' <strong>' . $esc($data['date']) . '</strong>' : '';
+        $block = '<div style="margin:16px auto;max-width:560px;text-align:center;font-family:Arial,sans-serif;font-size:14px;'
+            . 'background:' . $esc(Configuration::get('DD_' . $st . '_BG')) . ';border:1px solid ' . $esc(Configuration::get('DD_' . $st . '_BORDER'))
+            . ';color:' . $esc(Configuration::get('DD_' . $st . '_COLOR')) . ';border-radius:6px;padding:10px 14px;">'
+            . $icon . $esc($data['label']) . $date . '</div>';
+
+        $html = (string) $params['template_html'];
+        $pos = strripos($html, '</body>');
+        $params['template_html'] = $pos === false ? $html . $block : substr($html, 0, $pos) . $block . substr($html, $pos);
+        if (isset($params['template_txt'])) {
+            $params['template_txt'] = rtrim((string) $params['template_txt']) . "\n\n" . $data['label'] . ($data['date'] !== '' ? ' ' . $data['date'] : '') . "\n";
+        }
+    }
 
     public function hookDisplayHeader()
     {
@@ -226,6 +290,65 @@ class Zeyvro_Deliverydate extends Module
     /* -----------------------------------------------------------------------
      * LÓGICA DE NEGOCIO
      * --------------------------------------------------------------------- */
+
+    /**
+     * v2.0.14 — Estado del carrito: «slow» si algún producto pide más unidades que el stock (se puede pedir sin
+     * stock), «fast» si todo tiene stock, «out» si el carrito no existe o está vacío.
+     */
+    private function getCartState($cart): string
+    {
+        if (!$cart || !Validate::isLoadedObject($cart)) {
+            return 'out';
+        }
+        $products = $cart->getProducts();
+        if (!$products) {
+            return 'out';
+        }
+        $state = 'fast';
+        foreach ($products as $p) {
+            if ((int) ($p['quantity_available'] ?? 0) < (int) ($p['cart_quantity'] ?? 0)) {
+                $state = 'slow';
+            }
+        }
+
+        return $state;
+    }
+
+    /**
+     * v2.0.14 — Datos del bloque del carrito (estado, icono, etiqueta y fecha o rango) con los plazos del
+     * transportista (getTiming). null si el carrito está vacío. $iso fuerza el idioma de la fecha (correos).
+     */
+    private function cartBlockData($cart, ?string $iso = null): ?array
+    {
+        $state = $this->getCartState($cart);
+        if ($state === 'out') {
+            return null;
+        }
+        $isFast = ($state === 'fast');
+        $timing = $this->getTiming($state);
+        $dateMin = $this->getDeliveryDate($timing['min'], $timing['cutoff'], $iso);
+        $dateMax = $this->getDeliveryDate($timing['max'], $timing['cutoff'], $iso);
+
+        return [
+            'state' => $state,
+            'icon' => (string) Configuration::get($isFast ? 'DD_ICON_FAST' : 'DD_ICON_SLOW'),
+            'label' => (string) Configuration::get($isFast ? 'DD_LABEL_FAST' : 'DD_LABEL_SLOW'),
+            'date' => ($dateMin === $dateMax) ? $dateMin : $dateMin . ' – ' . $dateMax,
+        ];
+    }
+
+    /**
+     * v2.0.14 — Bloque de carrito y checkout: el mismo diseño que la ficha, con la fecha de todo el pedido.
+     */
+    private function renderCartInfo($cart, string $context): string
+    {
+        $data = $this->cartBlockData($cart ?: ($this->context->cart ?? null));
+        if ($data === null) {
+            return '';
+        }
+
+        return $this->renderBlock($data['state'], $data['icon'], $data['label'], $data['date'], $context);
+    }
 
     private function renderDeliveryInfo($params, string $context = 'product'): string
     {
@@ -576,7 +699,7 @@ class Zeyvro_Deliverydate extends Module
         return 'out';
     }
 
-    private function getDeliveryDate(int $daysOffset, ?int $cutoffOverride = null): string
+    private function getDeliveryDate(int $daysOffset, ?int $cutoffOverride = null, ?string $iso = null): string
     {
         $cutoffHour = $cutoffOverride ?? (int) Configuration::get('DD_CUTOFF_HOUR');
         $holidays = $this->getHolidaysList();
@@ -589,7 +712,7 @@ class Zeyvro_Deliverydate extends Module
 
         $target = $this->nextWorkday($start, $holidays, $daysOffset);
 
-        return $this->formatDate($target);
+        return $this->formatDate($target, $iso);
     }
 
     private function nextWorkday(DateTime $date, array $holidays, int $days): DateTime
@@ -640,9 +763,9 @@ class Zeyvro_Deliverydate extends Module
      * de día y mes propios: es, en, fr, de, it, pt, nl. Cualquier otro idioma sale en inglés; sin idioma en el
      * contexto, en español (el comportamiento de siempre).
      */
-    private function formatDate(DateTime $date): string
+    private function formatDate(DateTime $date, ?string $isoOverride = null): string
     {
-        $iso = strtolower((string) ($this->context->language->iso_code ?? ''));
+        $iso = strtolower((string) ($isoOverride ?? ($this->context->language->iso_code ?? '')));
         if ($iso === '') {
             $iso = 'es';
         }

@@ -1,5 +1,33 @@
 # Changelog
 
+## 2.0.16 — 2026-10-11
+
+### Cambiado (ES)
+- `upgrade/upgrade-2.0.16.php`: sin cambios de datos; sube la versión tras la 2.0.15.
+
+### Changed (EN)
+- `upgrade/upgrade-2.0.16.php`: no data changes; bumps the version after 2.0.15.
+
+## 2.0.15 — 2026-10-11
+
+### Cambiado (ES)
+- `upgrade/upgrade-2.0.15.php`: sin cambios de datos. Versión de arreglo del registro de ganchos de la 2.0.14 (la actualización desde 2.0.7 no sellaba la versión).
+
+### Changed (EN)
+- `upgrade/upgrade-2.0.15.php`: no data changes. Fix release for the 2.0.14 hook registration (the update from 2.0.7 did not seal the version).
+
+## 2.0.14 — 2026-10-11
+
+### Añadido (ES)
+- **Fecha estimada en el carrito, en el checkout y en el correo de confirmación del pedido.** En el carrito (gancho `displayShoppingCartFooter`) y en el paso de envío del checkout, tras la lista de transportistas (`displayAfterCarrier`), sale el mismo bloque que en la ficha con la fecha de todo el pedido: «entrega rápida» si todos los productos tienen stock suficiente y «entrega normal» si alguno se pide sin stock. Usa los plazos y la hora de corte del transportista del carrito (configuración por transportista) y, sin reglas, los generales. En el correo de confirmación (`order_conf`, gancho `actionEmailAddAfterContent`) se añade la fecha estimada al pie, en HTML y en texto plano, en el idioma del correo.
+- Panel: sección «Carrito, checkout y correos del pedido» con tres casillas (`DD_SHOW_CART`, `DD_SHOW_CHECKOUT`, `DD_SHOW_EMAIL`), activadas por defecto.
+- `upgrade/upgrade-2.0.14.php`: crea las tres claves solo si no existen y registra los tres ganchos nuevos (idempotente; si `registerHook()` falla, inserta en `hook_module`). Invalida en OPcache solo los `.php` del módulo y limpia la caché.
+
+### Added (EN)
+- **Estimated delivery date in the cart, the checkout and the order confirmation email.** In the cart (`displayShoppingCartFooter` hook) and in the checkout shipping step, after the carrier list (`displayAfterCarrier`), the same block as on the product page shows the date for the whole order: "fast delivery" if every product has enough stock and "normal delivery" if any is ordered out of stock. It uses the days and cut-off hour of the cart's carrier (per-carrier settings) and, with no rules, the general ones. The confirmation email (`order_conf`, `actionEmailAddAfterContent` hook) gets the estimated date at the bottom, in HTML and plain text, in the email's language.
+- Panel: "Carrito, checkout y correos del pedido" (cart, checkout and emails) section with three checkboxes (`DD_SHOW_CART`, `DD_SHOW_CHECKOUT`, `DD_SHOW_EMAIL`), on by default.
+- `upgrade/upgrade-2.0.14.php`: creates the three keys only if missing and registers the three new hooks (idempotent; if `registerHook()` fails it inserts into `hook_module`). Invalidates only the module's own `.php` files in OPcache and clears the module cache.
+
 ## 2.0.13 — 2026-10-11
 
 ### Añadido (ES)
