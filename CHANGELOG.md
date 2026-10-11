@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.13 — 2026-10-11
+
+### Añadido (ES)
+- **Configuración por transportista**: en el panel, sección «Configuración por transportista» con una fila por transportista activo (activar, entrega rápida mín./máx., entrega normal mín./máx. y hora límite). Un campo vacío usa el valor general del panel. En la ficha de producto se usa el transportista del carrito si tiene regla activa; si no, el transportista activo con regla y menos días máx. Los mismos plazos y la misma hora de corte alimentan la fecha del bloque y los datos estructurados de envío. Sin ninguna regla activa el comportamiento es el de siempre.
+- `upgrade/upgrade-2.0.13.php`: crea la clave nueva `DD_CARRIER_RULES` solo si no existe, sin tablas ni ganchos nuevos; invalida en OPcache solo los `.php` del módulo y limpia la caché. Idempotente.
+
+### Added (EN)
+- **Per-carrier settings**: a "Configuración por transportista" (per-carrier settings) section in the panel with one row per active carrier (enable, fast delivery min/max, normal delivery min/max and cut-off hour). An empty field uses the general panel value. On the product page the cart's carrier is used if it has an active rule; otherwise the active carrier with a rule and the fewest max days. The same days and cut-off hour feed both the block's date and the structured shipping data. With no active rule, behaviour is unchanged.
+- `upgrade/upgrade-2.0.13.php`: creates the new `DD_CARRIER_RULES` key only if missing, no new tables or hooks; invalidates only the module's own `.php` files in OPcache and clears the module cache. Idempotent.
+
 ## 2.0.12 — 2026-10-11
 
 ### Añadido (ES)

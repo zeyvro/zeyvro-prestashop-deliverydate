@@ -253,6 +253,47 @@ hr.dd-sep { border: none; border-top: 1px solid #e8eaed; margin: 14px 0; }
         </div>
     </div>
 
+    {* ===== SECCIÓN 2-ter: CONFIGURACIÓN POR TRANSPORTISTA (v2.0.13) ===== *}
+    <div class="dd-section" id="zvddCarriers">
+        <div class="dd-section__header">
+            <span class="dd-section__icon">🚚</span>
+            <h3>Configuración por transportista</h3>
+        </div>
+        <div class="dd-section__body">
+            <p class="dd-hint">Activa un transportista para darle sus propios plazos. Un campo vacío usa el valor general de este panel. En la ficha de producto se usa el transportista del carrito si tiene regla; si no, el activo con menos días máx.</p>
+            {if $dd_carriers}
+                <table class="table" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>Transportista</th>
+                            <th>Activar</th>
+                            <th>Rápida mín.</th>
+                            <th>Rápida máx.</th>
+                            <th>Normal mín.</th>
+                            <th>Normal máx.</th>
+                            <th>Hora límite</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {foreach from=$dd_carriers item=c}
+                            <tr>
+                                <td>{$c.name|escape:'html':'UTF-8'}</td>
+                                <td><input type="checkbox" name="dd_carrier[{$c.ref|intval}][on]" value="1" {if $c.on}checked{/if}></td>
+                                <td><input type="number" name="dd_carrier[{$c.ref|intval}][fmin]" value="{$c.fmin|escape:'html':'UTF-8'}" min="0" max="60" style="width:70px"></td>
+                                <td><input type="number" name="dd_carrier[{$c.ref|intval}][fmax]" value="{$c.fmax|escape:'html':'UTF-8'}" min="0" max="60" style="width:70px"></td>
+                                <td><input type="number" name="dd_carrier[{$c.ref|intval}][smin]" value="{$c.smin|escape:'html':'UTF-8'}" min="0" max="60" style="width:70px"></td>
+                                <td><input type="number" name="dd_carrier[{$c.ref|intval}][smax]" value="{$c.smax|escape:'html':'UTF-8'}" min="0" max="60" style="width:70px"></td>
+                                <td><input type="number" name="dd_carrier[{$c.ref|intval}][cutoff]" value="{$c.cutoff|escape:'html':'UTF-8'}" min="0" max="23" style="width:70px"></td>
+                            </tr>
+                        {/foreach}
+                    </tbody>
+                </table>
+            {else}
+                <p class="dd-hint" id="zvddCarriersEmpty">No hay transportistas activos en la tienda.</p>
+            {/if}
+        </div>
+    </div>
+
     {* ===== SECCIÓN 2-bis: DATOS ESTRUCTURADOS DE ENVÍO (v2.0.12) ===== *}
     <div class="dd-section" id="zvddShipping">
         <div class="dd-section__header">

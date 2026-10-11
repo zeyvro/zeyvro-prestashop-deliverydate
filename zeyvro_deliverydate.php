@@ -36,7 +36,7 @@ class Zeyvro_Deliverydate extends Module
     {
         $this->name = 'zeyvro_deliverydate';
         $this->tab = 'front_office_features';
-        $this->version = '2.0.12';
+        $this->version = '2.0.13';
         $this->author = 'Zeyvro';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = [
@@ -114,6 +114,7 @@ class Zeyvro_Deliverydate extends Module
         Configuration::updateValue('DD_DATE_BOLD', 1);
         Configuration::updateValue('DD_SCHEMA_SHIPPING', 1);
         Configuration::updateValue('DD_HANDLING_DAYS', 1);
+        Configuration::updateValue('DD_CARRIER_RULES', '{}');
 
         return true;
     }
@@ -161,6 +162,7 @@ class Zeyvro_Deliverydate extends Module
             Configuration::updateValue('DD_DATE_BOLD', Tools::getValue('DD_DATE_BOLD') ? 1 : 0);
             Configuration::updateValue('DD_SCHEMA_SHIPPING', Tools::getValue('DD_SCHEMA_SHIPPING') ? 1 : 0);
             Configuration::updateValue('DD_HANDLING_DAYS', max(0, min(30, (int) Tools::getValue('DD_HANDLING_DAYS'))));
+            Configuration::updateValue('DD_CARRIER_RULES', $this->sanitizeCarrierRules(Tools::getValue('dd_carrier')));
 
             $output .= $this->displayConfirmation($this->l('Configuración guardada correctamente.'));
         }
@@ -170,6 +172,7 @@ class Zeyvro_Deliverydate extends Module
             [
                 'module_dir' => $this->_path,
                 'dd_schema_other' => $this->activeStructuredDataModule(),
+                'dd_carriers' => $this->getCarrierPanelRows(),
                 'form_action' => AdminController::$currentIndex . '&configure=' . $this->name . '&token=' . Tools::getAdminTokenLite('AdminModules'),
             ]
         ));
@@ -242,13 +245,14 @@ class Zeyvro_Deliverydate extends Module
         }
 
         $isFast = ($state === 'fast');
-        $daysMin = (int) Configuration::get($isFast ? 'DD_DAYS_FAST_MIN' : 'DD_DAYS_SLOW_MIN');
-        $daysMax = (int) Configuration::get($isFast ? 'DD_DAYS_FAST_MAX' : 'DD_DAYS_SLOW_MAX');
+        $timing = $this->getTiming($state);
+        $daysMin = $timing['min'];
+        $daysMax = $timing['max'];
         $label = Configuration::get($isFast ? 'DD_LABEL_FAST' : 'DD_LABEL_SLOW');
         $icon = Configuration::get($isFast ? 'DD_ICON_FAST' : 'DD_ICON_SLOW');
 
-        $dateMin = $this->getDeliveryDate($daysMin);
-        $dateMax = $this->getDeliveryDate($daysMax);
+        $dateMin = $this->getDeliveryDate($daysMin, $timing['cutoff']);
+        $dateMax = $this->getDeliveryDate($daysMax, $timing['cutoff']);
         $dateDisplay = ($dateMin === $dateMax) ? $dateMin : $dateMin . ' – ' . $dateMax;
 
         return $this->renderBlock($state, $icon, $label, $dateDisplay, $context);
@@ -348,8 +352,9 @@ class Zeyvro_Deliverydate extends Module
         }
 
         $isFast = ($state === 'fast');
-        $daysMin = max(0, (int) Configuration::get($isFast ? 'DD_DAYS_FAST_MIN' : 'DD_DAYS_SLOW_MIN'));
-        $daysMax = max($daysMin, (int) Configuration::get($isFast ? 'DD_DAYS_FAST_MAX' : 'DD_DAYS_SLOW_MAX'));
+        $timing = $this->getTiming($state);
+        $daysMin = $timing['min'];
+        $daysMax = $timing['max'];
         $handlingMax = min(max(0, (int) Configuration::get('DD_HANDLING_DAYS')), $daysMax);
         $transitMax = $daysMax - $handlingMax;
         $transitMin = min($daysMin, $transitMax);
@@ -358,7 +363,7 @@ class Zeyvro_Deliverydate extends Module
         if (!$iso) {
             $iso = (string) ($this->context->country->iso_code ?? '');
         }
-        $cutoff = sprintf('%02d:00:00%s', max(0, min(23, (int) Configuration::get('DD_CUTOFF_HOUR'))), (new DateTime('now'))->format('P'));
+        $cutoff = sprintf('%02d:00:00%s', max(0, min(23, $timing['cutoff'])), (new DateTime('now'))->format('P'));
         $days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 
         $shipping = [
@@ -402,6 +407,146 @@ class Zeyvro_Deliverydate extends Module
         return $data;
     }
 
+    /**
+     * v2.0.13 — Reglas por transportista: JSON {id_reference: {on, fmin, fmax, smin, smax, cutoff}} en
+     * DD_CARRIER_RULES. Un campo ausente hereda el valor general del panel.
+     */
+    private function getCarrierRules(): array
+    {
+        $raw = json_decode((string) Configuration::get('DD_CARRIER_RULES'), true);
+
+        return is_array($raw) ? $raw : [];
+    }
+
+    /**
+     * v2.0.13 — Valida lo enviado por el panel (dd_carrier[id_reference][on|fmin|fmax|smin|smax|cutoff]) y lo
+     * devuelve como JSON: días 0-60, hora de corte 0-23, campo vacío = hereda. Solo guarda reglas activas o con datos.
+     */
+    private function sanitizeCarrierRules($posted): string
+    {
+        $rules = [];
+        if (is_array($posted)) {
+            foreach ($posted as $ref => $row) {
+                if ((int) $ref <= 0 || !is_array($row)) {
+                    continue;
+                }
+                $rule = [];
+                foreach (['fmin', 'fmax', 'smin', 'smax'] as $k) {
+                    if (isset($row[$k]) && trim((string) $row[$k]) !== '') {
+                        $rule[$k] = max(0, min(60, (int) $row[$k]));
+                    }
+                }
+                if (isset($row['cutoff']) && trim((string) $row['cutoff']) !== '') {
+                    $rule['cutoff'] = max(0, min(23, (int) $row['cutoff']));
+                }
+                $rule['on'] = empty($row['on']) ? 0 : 1;
+                if ($rule['on'] || count($rule) > 1) {
+                    $rules[(int) $ref] = $rule;
+                }
+            }
+        }
+
+        return (string) json_encode((object) $rules);
+    }
+
+    /**
+     * v2.0.13 — Transportistas activos de la tienda (con id_reference, que sobrevive a los cambios de tarifa).
+     */
+    private function getActiveCarriers(): array
+    {
+        static $cache = null;
+        if ($cache === null) {
+            $cache = (array) Carrier::getCarriers((int) $this->context->language->id, true, false, false, null, Carrier::ALL_CARRIERS);
+        }
+
+        return $cache;
+    }
+
+    /**
+     * v2.0.13 — Filas del panel: un transportista activo por fila con su regla guardada.
+     */
+    private function getCarrierPanelRows(): array
+    {
+        $rules = $this->getCarrierRules();
+        $rows = [];
+        foreach ($this->getActiveCarriers() as $carrier) {
+            $ref = (int) $carrier['id_reference'];
+            $r = $rules[$ref] ?? [];
+            $rows[$ref] = [
+                'ref' => $ref,
+                'name' => (string) $carrier['name'],
+                'on' => !empty($r['on']),
+                'fmin' => $r['fmin'] ?? '',
+                'fmax' => $r['fmax'] ?? '',
+                'smin' => $r['smin'] ?? '',
+                'smax' => $r['smax'] ?? '',
+                'cutoff' => $r['cutoff'] ?? '',
+            ];
+        }
+
+        return array_values($rows);
+    }
+
+    /**
+     * v2.0.13 — Plazos efectivos del estado (fast/slow): los generales del panel con la regla del transportista
+     * encima. Transportista = el del carrito si tiene regla activa; si no, el activo con regla y menos días máx.
+     * Sin reglas activas, los generales.
+     */
+    private function getTiming(string $state): array
+    {
+        $isFast = ($state === 'fast');
+        $minKey = $isFast ? 'fmin' : 'smin';
+        $maxKey = $isFast ? 'fmax' : 'smax';
+        $min = (int) Configuration::get($isFast ? 'DD_DAYS_FAST_MIN' : 'DD_DAYS_SLOW_MIN');
+        $max = (int) Configuration::get($isFast ? 'DD_DAYS_FAST_MAX' : 'DD_DAYS_SLOW_MAX');
+        $cutoff = (int) Configuration::get('DD_CUTOFF_HOUR');
+
+        $rule = $this->pickCarrierRule($maxKey, $max);
+        if ($rule !== null) {
+            $min = isset($rule[$minKey]) ? (int) $rule[$minKey] : $min;
+            $max = isset($rule[$maxKey]) ? (int) $rule[$maxKey] : $max;
+            $cutoff = isset($rule['cutoff']) ? (int) $rule['cutoff'] : $cutoff;
+        }
+        $min = max(0, $min);
+
+        return ['min' => $min, 'max' => max($min, $max), 'cutoff' => $cutoff];
+    }
+
+    private function pickCarrierRule(string $maxKey, int $defaultMax): ?array
+    {
+        $rules = array_filter($this->getCarrierRules(), function ($r) {
+            return is_array($r) && !empty($r['on']);
+        });
+        if (!$rules) {
+            return null;
+        }
+        $cart = $this->context->cart ?? null;
+        if ($cart && Validate::isLoadedObject($cart) && (int) $cart->id_carrier > 0) {
+            $carrier = new Carrier((int) $cart->id_carrier);
+            if (Validate::isLoadedObject($carrier) && isset($rules[(int) $carrier->id_reference])) {
+                return $rules[(int) $carrier->id_reference];
+            }
+        }
+        $active = [];
+        foreach ($this->getActiveCarriers() as $carrier) {
+            $active[(int) $carrier['id_reference']] = true;
+        }
+        $best = null;
+        $bestMax = 0;
+        foreach ($rules as $ref => $r) {
+            if (!isset($active[(int) $ref])) {
+                continue;
+            }
+            $max = isset($r[$maxKey]) ? (int) $r[$maxKey] : $defaultMax;
+            if ($best === null || $max < $bestMax) {
+                $best = $r;
+                $bestMax = $max;
+            }
+        }
+
+        return $best;
+    }
+
     private function getDeliveryState($product): string
     {
         if (is_array($product)) {
@@ -431,9 +576,9 @@ class Zeyvro_Deliverydate extends Module
         return 'out';
     }
 
-    private function getDeliveryDate(int $daysOffset): string
+    private function getDeliveryDate(int $daysOffset, ?int $cutoffOverride = null): string
     {
-        $cutoffHour = (int) Configuration::get('DD_CUTOFF_HOUR');
+        $cutoffHour = $cutoffOverride ?? (int) Configuration::get('DD_CUTOFF_HOUR');
         $holidays = $this->getHolidaysList();
         $now = new DateTime('now');
         $start = clone $now;
