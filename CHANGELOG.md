@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.23 — 2026-10-11
+
+### Cambiado (ES)
+- **Arreglo de la pasada F99, sin función nueva.** Versión nueva porque los ZIPs de la 2.0.22 se construyeron antes de su commit y no se reutilizan (una versión = un SHA). Los dos ZIPs (venta y `-nolic`) se prueban con los ficheros de pruebas al día: ganchos actuales, panel con sus campos y paneles reales y sellos de la versión actual.
+- `upgrade/upgrade-2.0.23.php`: sin claves ni ganchos nuevos; invalida en OPcache solo los `.php` del módulo y limpia la caché. No registra ganchos.
+
+### Changed (EN)
+- **Fix for the F99 pass, no new feature.** New version because the 2.0.22 ZIPs were built before its commit and are not reused (one version = one SHA). Both ZIPs (sale and `-nolic`) are tested with up-to-date test fixtures: current hooks, the panel with its real fields and panels, and the current version stamps.
+- `upgrade/upgrade-2.0.23.php`: no new keys or hooks; invalidates only the module's own `.php` files in OPcache and clears the module cache. Registers no hooks.
+
 ## 2.0.22 — 2026-10-11
 
 ### Cambiado (ES)
