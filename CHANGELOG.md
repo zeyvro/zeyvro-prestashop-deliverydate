@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.20 — 2026-10-11
+
+### Cambiado (ES)
+- **Pasada completa, sin función nueva.** Versión de cierre tras probar los dos ZIPs (venta y `-nolic`) en las 8 combinaciones del harness (PrestaShop 8.0.5, 8.1.7, 8.2.6 con PHP 8.1/8.2/8.3, 9.0.0, 9.1.3 y 9.2.0), con instalación limpia y actualización desde la 2.0.7.
+- `upgrade/upgrade-2.0.20.php`: sin claves ni ganchos nuevos; invalida en OPcache solo los `.php` del módulo y limpia la caché. No registra ganchos.
+
+### Changed (EN)
+- **Full pass, no new feature.** Closing version after testing both ZIPs (sale and `-nolic`) on the 8 harness combinations (PrestaShop 8.0.5, 8.1.7, 8.2.6 with PHP 8.1/8.2/8.3, 9.0.0, 9.1.3 and 9.2.0), with clean install and update from 2.0.7.
+- `upgrade/upgrade-2.0.20.php`: no new keys or hooks; invalidates only the module's own `.php` files in OPcache and clears the module cache. Registers no hooks.
+
 ## 2.0.19 — 2026-10-11
 
 ### Añadido (ES)
