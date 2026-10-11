@@ -27,7 +27,8 @@ class Zeyvro_Deliverydate extends Module
     public const ZV_ADS_VARIANT = 'free';
     public const ZV_SCHEMA_TABV = 'A';
     public const ZV_SCHEMA_KEY = 'ZEYVRODELIVERYDATE_TABV';
-    public const ZV_LICENSE_TYPE = 'free';
+    public const ZV_LICENSE_TYPE = 'paid';             // v2.0.19: 'paid' para que el build saque VENTA y -nolic (Core 0 EUR, Pro 0 EUR en -nolic)
+    public const LICENSE_ENABLED = false;              // §9-ter: SIN motor de licencia en esta versión (precio < 100-120 EUR); el -nolic también lo deja a false
     // v2.0.14 — plantillas de correo del pedido a las que se añade la fecha estimada (nombre de la plantilla de PrestaShop).
     public const ZV_EMAIL_TEMPLATES = ['order_conf'];
     public const ZV_HOOKS = ['displayHeader', 'displayProductAdditionalInfo', 'displayShoppingCartFooter', 'displayAfterCarrier', 'actionEmailAddAfterContent'];     // auto-reparados por zvEnsureHooks en la siguiente carga del BO
@@ -38,7 +39,7 @@ class Zeyvro_Deliverydate extends Module
     {
         $this->name = 'zeyvro_deliverydate';
         $this->tab = 'front_office_features';
-        $this->version = '2.0.18';
+        $this->version = '2.0.19';
         $this->author = 'Zeyvro';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = [
@@ -1019,6 +1020,26 @@ class Zeyvro_Deliverydate extends Module
             '{j}' => (string) (int) $date->format('j'),
             '{m}' => $lang['months'][(int) $date->format('n')],
         ]);
+    }
+
+    /**
+     * v2.0.19 — ÚNICA puerta de las funciones Pro (datos estructurados de envío, transportista, carrito/checkout/correo,
+     * cuenta atrás, plazos reales). true = la función Pro puede funcionar. El Core nunca la consulta. Esta versión NO
+     * incluye motor de licencia (§9-ter: precio < 100-120 EUR) y LICENSE_ENABLED es false en el ZIP de venta y en el
+     * -nolic: todo lo Pro queda activo. Si algún día se activa el motor, la comprobación de la clave va aquí.
+     */
+    public static function canUsePro(): bool
+    {
+        return true;
+    }
+
+    /**
+     * v2.0.19 — true en un build con licencia; el build parchea LICENSE_ENABLED a false en el -nolic. Va en un método
+     * para que el análisis estático no lo trate como condición constante.
+     */
+    public static function licenseEnabled(): bool
+    {
+        return self::LICENSE_ENABLED;
     }
 
     // ─── AUTO-UPGRADE §7.1 ───────────────────────────────────────────────────

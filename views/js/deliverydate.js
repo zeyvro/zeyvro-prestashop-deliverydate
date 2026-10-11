@@ -1,4 +1,4 @@
-/* @license https://opensource.org/licenses/MIT MIT License */
+/* @license Commercial license - Zeyvro EULA */
 /* deliverydate.js v2.0.17 - cuenta atras hasta la hora de corte (Zeyvro Delivery Date) */
 (function () {
     'use strict';

@@ -10,7 +10,7 @@
  *
  * @author    Zeyvro <admin@zeyvro.com>
  * @copyright 2026 Zeyvro
- * @license   https://opensource.org/licenses/MIT  MIT License
+ * @license   Commercial license - Zeyvro EULA
  *}
 {**
  * deliverydate.tpl v2

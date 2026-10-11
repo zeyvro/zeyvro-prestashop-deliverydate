@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.0.19 — 2026-10-11
+
+### Añadido (ES)
+- **Licencia y build `-nolic`.** El módulo declara `ZV_LICENSE_TYPE = 'paid'` y `LICENSE_ENABLED = false`, de modo que `build-module-zip.py` saca dos ZIPs: el de venta y el `-nolic` (el que se usa en la tienda interna de SensaBien). Los dos llevan la licencia apagada y **sin motor de licencia** (el precio queda por debajo del umbral de 100-120 €): todo lo Pro (datos estructurados de envío, transportista, carrito/checkout/correo, cuenta atrás y plazos reales) está activo en ambos. El Core sigue siendo gratis y no consulta nada de esto.
+- `canUsePro()` es la única puerta de las funciones Pro (hoy siempre `true`) y `licenseEnabled()` lee la bandera; si algún día se activa el motor, la comprobación de la clave va ahí.
+- `upgrade/upgrade-2.0.19.php`: sin claves ni ganchos nuevos; invalida en OPcache solo los `.php` del módulo y limpia la caché. No registra ganchos.
+
+### Added (EN)
+- **License and `-nolic` build.** The module declares `ZV_LICENSE_TYPE = 'paid'` and `LICENSE_ENABLED = false`, so `build-module-zip.py` outputs two ZIPs: the sale one and the `-nolic` one (used in SensaBien's own shop). Both ship with the license switched off and **no license engine** (the price stays below the 100-120 EUR threshold): every Pro feature (shipping structured data, per-carrier settings, cart/checkout/email, countdown and real lead times) is active in both. The Core stays free and never checks any of this.
+- `canUsePro()` is the single gate for Pro features (always `true` today) and `licenseEnabled()` reads the flag; if the engine is ever turned on, the key check goes there.
+- `upgrade/upgrade-2.0.19.php`: no new keys or hooks; invalidates only the module's own `.php` files in OPcache and clears the module cache. Registers no hooks.
+
 ## 2.0.18 — 2026-10-11
 
 ### Añadido (ES)
