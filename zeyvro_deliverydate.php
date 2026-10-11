@@ -39,7 +39,7 @@ class Zeyvro_Deliverydate extends Module
     {
         $this->name = 'zeyvro_deliverydate';
         $this->tab = 'front_office_features';
-        $this->version = '2.0.23';
+        $this->version = '2.0.24';
         $this->author = 'Zeyvro';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = [
@@ -487,7 +487,7 @@ class Zeyvro_Deliverydate extends Module
         }
         $done = true;
 
-        // v2.0.21 — el <script> vive en views/templates/hook/schema.tpl (Smarty); aquí solo se asigna el JSON.
+        // v2.0.21 — la etiqueta script vive en views/templates/hook/schema.tpl (Smarty); aquí solo se asigna el JSON.
         $this->context->smarty->assign(
             'dd_schema_json',
             json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP)

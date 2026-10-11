@@ -1,4 +1,6 @@
-# FUNCIONES — zeyvro_deliverydate 2.0.23
+# FUNCIONES — zeyvro_deliverydate 2.0.24
+
+> 2.0.24 (obrera F10, arreglo del Validator de la 2.0.23): sin función nueva. Solo quita la etiqueta `script` escrita como HTML en un comentario de `zeyvro_deliverydate.php` (:490, mismo número de líneas) y añade `upgrade/upgrade-2.0.24.php` (F57); las demás filas conservan sus líneas. Los ZIPs de la 2.0.23 no se reutilizan (una versión = un SHA).
 
 > 2.0.23 (obrera F99B, arreglo de F99): sin función nueva. Solo añade `upgrade/upgrade-2.0.23.php` (F56); el código de `zeyvro_deliverydate.php` solo cambia la versión (:42), así que las demás filas conservan sus líneas. Los ZIPs de la 2.0.22 no se reutilizan (una versión = un SHA).
 
@@ -74,3 +76,4 @@
 | F54 | Upgrade 2.0.21 | `upgrade/upgrade-2.0.21.php:22-52` (`upgrade_module_2_0_21`) | Arreglo del Validator, sin función nueva: sin claves, tablas ni ganchos nuevos; invalida en OPcache solo los `.php` del módulo y limpia la caché; devuelve true. No registra ganchos. |
 | F55 | Upgrade 2.0.22 | `upgrade/upgrade-2.0.22.php:22-52` (`upgrade_module_2_0_22`) | Pasada completa, sin función nueva: sin claves, tablas ni ganchos nuevos; invalida en OPcache solo los `.php` del módulo y limpia la caché; devuelve true. No registra ganchos. |
 | F56 | Upgrade 2.0.23 | `upgrade/upgrade-2.0.23.php:22-52` (`upgrade_module_2_0_23`) | Arreglo de la pasada F99 (F99B), sin función nueva: sin claves, tablas ni ganchos nuevos; invalida en OPcache solo los `.php` del módulo y limpia la caché; devuelve true. No registra ganchos. |
+| F57 | Upgrade 2.0.24 | `upgrade/upgrade-2.0.24.php:22-52` (`upgrade_module_2_0_24`) | Arreglo del Validator de la 2.0.23 (F10), sin función nueva: sin claves, tablas ni ganchos nuevos; invalida en OPcache solo los `.php` del módulo y limpia la caché; devuelve true. No registra ganchos. |

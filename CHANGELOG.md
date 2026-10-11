@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.24 — 2026-10-11
+
+### Cambiado (ES)
+- **Arreglo del Validator de la 2.0.23, sin función nueva.** Un comentario de `zeyvro_deliverydate.php` nombraba la etiqueta `script` escrita como HTML y el Validator lo contaba como HTML dentro del PHP (Optimizations). El comentario nombra ahora la etiqueta con palabras; el HTML servido no cambia.
+- `upgrade/upgrade-2.0.24.php`: sin claves ni ganchos nuevos; invalida en OPcache solo los `.php` del módulo y limpia la caché. No registra ganchos.
+
+### Changed (EN)
+- **Validator fix for 2.0.23, no new feature.** A comment in `zeyvro_deliverydate.php` named the `script` tag written as HTML and the Validator counted it as HTML inside PHP (Optimizations). The comment now names the tag in words; the served HTML does not change.
+- `upgrade/upgrade-2.0.24.php`: no new keys or hooks; invalidates only the module's own `.php` files in OPcache and clears the module cache. Registers no hooks.
+
 ## 2.0.23 — 2026-10-11
 
 ### Cambiado (ES)
