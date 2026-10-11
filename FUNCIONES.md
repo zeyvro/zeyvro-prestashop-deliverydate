@@ -1,6 +1,6 @@
-# FUNCIONES — zeyvro_deliverydate 2.0.20
+# FUNCIONES — zeyvro_deliverydate 2.0.21
 
-> 2.0.20 (obrera F99, pasada completa): sin función PHP nueva ni cambio de líneas. Solo sube la versión y añade `upgrade/upgrade-2.0.20.php` (F53). Las demás filas llevan las líneas de la 2.0.19.
+> 2.0.21 (obrera F09, arreglo del Validator): sin función nueva. El HTML del correo (F33) y el `<script>` JSON-LD (F19) pasan de `zeyvro_deliverydate.php` a `views/templates/hook/email.tpl` y `schema.tpl`; `views/js/deliverydate.js` lleva la cabecera de licencia. Añade `upgrade/upgrade-2.0.21.php` (F54). `hookActionEmailAddAfterContent` queda en :258-285 y `renderShippingSchema` en :478-495; las demás filas llevan las líneas de la 2.0.19.
 
 > 2.0.19 (obrera F08): las filas F50-F52 son nuevas y llevan las líneas de la 2.0.19. En `zeyvro_deliverydate.php` se ha añadido una constante (`LICENSE_ENABLED` :31) y 19 líneas antes de `runAutoUpgrade`: todo lo anterior a :31 no se mueve, lo que va entre :31 y :1023 baja 1 línea y lo posterior a `formatDate` baja 21 (`runAutoUpgrade` pasa a ~:1045). Las demás filas llevan las líneas de la 2.0.18 (desplazadas 1 línea por la constante nueva). `ZV_LICENSE_TYPE` pasa de `'free'` a `'paid'` (:30).
 >
@@ -67,3 +67,4 @@
 | F51 | Bandera de licencia | `licenseEnabled` :1040-1043 · `LICENSE_ENABLED` :31 · `ZV_LICENSE_TYPE` :30 | Devuelve `LICENSE_ENABLED` (false). Con `ZV_LICENSE_TYPE = 'paid'` y la constante declarada, `build-module-zip.py` saca dos ZIPs (venta y `-nolic`); el `-nolic` conserva el valor false. |
 | F52 | Upgrade 2.0.19 | `upgrade/upgrade-2.0.19.php:22-52` (`upgrade_module_2_0_19`) | Sin claves, tablas ni ganchos nuevos: invalida en OPcache solo los `.php` del módulo y limpia la caché; devuelve true. No registra ganchos. |
 | F53 | Upgrade 2.0.20 | `upgrade/upgrade-2.0.20.php:22-52` (`upgrade_module_2_0_20`) | Pasada completa, sin función nueva: sin claves, tablas ni ganchos nuevos; invalida en OPcache solo los `.php` del módulo y limpia la caché; devuelve true. No registra ganchos. |
+| F54 | Upgrade 2.0.21 | `upgrade/upgrade-2.0.21.php:22-52` (`upgrade_module_2_0_21`) | Arreglo del Validator, sin función nueva: sin claves, tablas ni ganchos nuevos; invalida en OPcache solo los `.php` del módulo y limpia la caché; devuelve true. No registra ganchos. |

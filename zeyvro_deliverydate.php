@@ -39,7 +39,7 @@ class Zeyvro_Deliverydate extends Module
     {
         $this->name = 'zeyvro_deliverydate';
         $this->tab = 'front_office_features';
-        $this->version = '2.0.20';
+        $this->version = '2.0.21';
         $this->author = 'Zeyvro';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = [
@@ -269,15 +269,16 @@ class Zeyvro_Deliverydate extends Module
             return;
         }
         $st = strtoupper($data['state']);
-        $esc = function ($v) {
-            return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-        };
-        $icon = Configuration::get('DD_SHOW_ICON') && $data['icon'] !== '' ? $esc($data['icon']) . ' ' : '';
-        $date = $data['date'] !== '' ? ' <strong>' . $esc($data['date']) . '</strong>' : '';
-        $block = '<div style="margin:16px auto;max-width:560px;text-align:center;font-family:Arial,sans-serif;font-size:14px;'
-            . 'background:' . $esc(Configuration::get('DD_' . $st . '_BG')) . ';border:1px solid ' . $esc(Configuration::get('DD_' . $st . '_BORDER'))
-            . ';color:' . $esc(Configuration::get('DD_' . $st . '_COLOR')) . ';border-radius:6px;padding:10px 14px;">'
-            . $icon . $esc($data['label']) . $date . '</div>';
+        // v2.0.21 — el HTML del bloque vive en views/templates/hook/email.tpl (Smarty); aquí solo se asignan los valores.
+        $this->context->smarty->assign([
+            'dd_icon' => Configuration::get('DD_SHOW_ICON') && $data['icon'] !== '' ? (string) $data['icon'] : '',
+            'dd_label' => (string) $data['label'],
+            'dd_date' => (string) $data['date'],
+            'dd_email_style' => 'margin:16px auto;max-width:560px;text-align:center;font-family:Arial,sans-serif;font-size:14px;'
+                . 'background:' . Configuration::get('DD_' . $st . '_BG') . ';border:1px solid ' . Configuration::get('DD_' . $st . '_BORDER')
+                . ';color:' . Configuration::get('DD_' . $st . '_COLOR') . ';border-radius:6px;padding:10px 14px;',
+        ]);
+        $block = trim($this->display(__FILE__, 'views/templates/hook/email.tpl'));
 
         $html = (string) $params['template_html'];
         $pos = strripos($html, '</body>');
@@ -486,9 +487,13 @@ class Zeyvro_Deliverydate extends Module
         }
         $done = true;
 
-        return '<script type="application/ld+json">'
-            . json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP)
-            . '</script>';
+        // v2.0.21 — el <script> vive en views/templates/hook/schema.tpl (Smarty); aquí solo se asigna el JSON.
+        $this->context->smarty->assign(
+            'dd_schema_json',
+            json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP)
+        );
+
+        return trim($this->display(__FILE__, 'views/templates/hook/schema.tpl'));
     }
 
     /**

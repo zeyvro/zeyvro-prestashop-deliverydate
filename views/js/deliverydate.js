@@ -1,5 +1,12 @@
-/* @license Commercial license - Zeyvro EULA */
-/* deliverydate.js v2.0.17 - cuenta atras hasta la hora de corte (Zeyvro Delivery Date) */
+/**
+ * Zeyvro PrestaShop Module
+ *
+ * @author    Zeyvro <admin@zeyvro.com>
+ * @copyright 2026 Zeyvro
+ * @license   Commercial license - Zeyvro EULA
+ *
+ * deliverydate.js v2.0.21 - cuenta atras hasta la hora de corte (Zeyvro Delivery Date)
+ */
 (function () {
     'use strict';
 

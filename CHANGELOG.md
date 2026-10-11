@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.21 — 2026-10-11
+
+### Cambiado (ES)
+- **Arreglo del Validator, sin función nueva.** `views/js/deliverydate.js` lleva ahora la misma cabecera de licencia que el resto de ficheros del módulo. El HTML que antes se construía dentro de `zeyvro_deliverydate.php` (el bloque de fecha del correo de confirmación y el `<script type="application/ld+json">` de los datos estructurados de envío) pasa a plantillas Smarty (`views/templates/hook/email.tpl` y `views/templates/hook/schema.tpl`); el HTML servido es el mismo.
+- `upgrade/upgrade-2.0.21.php`: sin claves ni ganchos nuevos; invalida en OPcache solo los `.php` del módulo y limpia la caché. No registra ganchos.
+
+### Changed (EN)
+- **Validator fix, no new feature.** `views/js/deliverydate.js` now carries the same license header as the rest of the module files. The HTML previously built inside `zeyvro_deliverydate.php` (the date block of the order confirmation email and the `<script type="application/ld+json">` shipping structured data) moves to Smarty templates (`views/templates/hook/email.tpl` and `views/templates/hook/schema.tpl`); the served HTML is the same.
+- `upgrade/upgrade-2.0.21.php`: no new keys or hooks; invalidates only the module's own `.php` files in OPcache and clears the module cache. Registers no hooks.
+
 ## 2.0.20 — 2026-10-11
 
 ### Cambiado (ES)
