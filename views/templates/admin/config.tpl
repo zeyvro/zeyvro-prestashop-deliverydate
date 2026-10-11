@@ -289,6 +289,46 @@ hr.dd-sep { border: none; border-top: 1px solid #e8eaed; margin: 14px 0; }
         </div>
     </div>
 
+    {* ===== SECCIÓN 1-quater: PLAZOS CALCULADOS CON LOS PEDIDOS REALES (v2.0.18) ===== *}
+    <div class="dd-section" id="zvddAuto">
+        <div class="dd-section__header">
+            <span class="dd-section__icon">📈</span>
+            <h3>Plazos calculados con los pedidos reales</h3>
+        </div>
+        <div class="dd-section__body">
+            <div class="dd-grid-3">
+                <label class="dd-toggle">
+                    <input type="checkbox" name="DD_AUTO_TIMING" value="1" {if $DD_AUTO_TIMING}checked{/if}>
+                    <div>
+                        <span>📈 Usar los plazos reales</span>
+                        <small>En el estado «con stock», los días mín. y máx. salen del historial de estados de tus pedidos (pedido → enviado → entregado) en vez de los valores a mano. La regla de un transportista tiene preferencia</small>
+                    </div>
+                </label>
+                <div class="dd-field">
+                    <label>Pedidos de los últimos (días)</label>
+                    <input type="number" name="DD_AUTO_DAYS" value="{$DD_AUTO_DAYS|escape:'html':'UTF-8'}" min="7" max="365">
+                </div>
+                <div class="dd-field">
+                    <label>Pedidos mínimos para fiarse</label>
+                    <input type="number" name="DD_AUTO_MIN_ORDERS" value="{$DD_AUTO_MIN_ORDERS|escape:'html':'UTF-8'}" min="3" max="1000">
+                    <small style="color:#888;font-size:0.78rem">Con menos pedidos entregados se siguen usando los plazos a mano</small>
+                </div>
+            </div>
+            <p class="dd-hint" id="zvddAutoStats">
+                {if $dd_auto_stats && $dd_auto_stats.n > 0}
+                    Medido con {$dd_auto_stats.n|intval} pedidos enviados y entregados en los últimos {$dd_auto_stats.days|intval} días (días laborables, mediana / percentil 80):
+                    preparación {$dd_auto_stats.prep_med|intval} / {$dd_auto_stats.prep_max|intval} ·
+                    tránsito {$dd_auto_stats.transit_med|intval} / {$dd_auto_stats.transit_max|intval} ·
+                    plazo total {$dd_auto_stats.min|intval} – {$dd_auto_stats.max|intval}.
+                    {if $dd_auto_stats.n < $DD_AUTO_MIN_ORDERS}Aún no hay pedidos suficientes: se usan los plazos a mano.{/if}
+                {else}
+                    Todavía no hay pedidos que hayan pasado por un estado «enviado» y uno «entregado» en este periodo: se usan los plazos a mano.
+                {/if}
+            </p>
+            <p class="dd-hint">Se recalcula al guardar y como mucho una vez al día. Los estados «enviado» y «entregado» son los que marcan así en Pedidos → Estados.</p>
+        </div>
+    </div>
+
     {* ===== SECCIÓN 2: COMPORTAMIENTO ===== *}
     <div class="dd-section">
         <div class="dd-section__header">

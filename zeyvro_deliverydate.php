@@ -38,7 +38,7 @@ class Zeyvro_Deliverydate extends Module
     {
         $this->name = 'zeyvro_deliverydate';
         $this->tab = 'front_office_features';
-        $this->version = '2.0.17';
+        $this->version = '2.0.18';
         $this->author = 'Zeyvro';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = [
@@ -125,6 +125,9 @@ class Zeyvro_Deliverydate extends Module
         Configuration::updateValue('DD_SHOW_EMAIL', 1);
         Configuration::updateValue('DD_SHOW_COUNTDOWN', 1);
         Configuration::updateValue('DD_LABEL_COUNTDOWN', 'Pídelo en las próximas');
+        Configuration::updateValue('DD_AUTO_TIMING', 0);
+        Configuration::updateValue('DD_AUTO_DAYS', 90);
+        Configuration::updateValue('DD_AUTO_MIN_ORDERS', 10);
 
         return true;
     }
@@ -178,6 +181,10 @@ class Zeyvro_Deliverydate extends Module
             Configuration::updateValue('DD_SHOW_EMAIL', Tools::getValue('DD_SHOW_EMAIL') ? 1 : 0);
             Configuration::updateValue('DD_SHOW_COUNTDOWN', Tools::getValue('DD_SHOW_COUNTDOWN') ? 1 : 0);
             Configuration::updateValue('DD_LABEL_COUNTDOWN', Tools::getValue('DD_LABEL_COUNTDOWN'));
+            Configuration::updateValue('DD_AUTO_TIMING', Tools::getValue('DD_AUTO_TIMING') ? 1 : 0);
+            Configuration::updateValue('DD_AUTO_DAYS', max(7, min(365, (int) Tools::getValue('DD_AUTO_DAYS'))));
+            Configuration::updateValue('DD_AUTO_MIN_ORDERS', max(3, min(1000, (int) Tools::getValue('DD_AUTO_MIN_ORDERS'))));
+            $this->getAutoStats(true);
 
             $output .= $this->displayConfirmation($this->l('Configuración guardada correctamente.'));
         }
@@ -188,6 +195,7 @@ class Zeyvro_Deliverydate extends Module
                 'module_dir' => $this->_path,
                 'dd_schema_other' => $this->activeStructuredDataModule(),
                 'dd_carriers' => $this->getCarrierPanelRows(),
+                'dd_auto_stats' => $this->getAutoStats(false),
                 'form_action' => AdminController::$currentIndex . '&configure=' . $this->name . '&token=' . Tools::getAdminTokenLite('AdminModules'),
             ]
         ));
@@ -212,6 +220,7 @@ class Zeyvro_Deliverydate extends Module
             'DD_SCHEMA_SHIPPING', 'DD_HANDLING_DAYS',
             'DD_SHOW_CART', 'DD_SHOW_CHECKOUT', 'DD_SHOW_EMAIL',
             'DD_SHOW_COUNTDOWN', 'DD_LABEL_COUNTDOWN',
+            'DD_AUTO_TIMING', 'DD_AUTO_DAYS', 'DD_AUTO_MIN_ORDERS',
         ];
         $v = [];
         foreach ($keys as $key) {
@@ -511,7 +520,7 @@ class Zeyvro_Deliverydate extends Module
         $timing = $this->getTiming($state);
         $daysMin = $timing['min'];
         $daysMax = $timing['max'];
-        $handlingMax = min(max(0, (int) Configuration::get('DD_HANDLING_DAYS')), $daysMax);
+        $handlingMax = min(max(0, $timing['prep'] ?? (int) Configuration::get('DD_HANDLING_DAYS')), $daysMax);
         $transitMax = $daysMax - $handlingMax;
         $transitMin = min($daysMin, $transitMax);
 
@@ -657,15 +666,30 @@ class Zeyvro_Deliverydate extends Module
         $max = (int) Configuration::get($isFast ? 'DD_DAYS_FAST_MAX' : 'DD_DAYS_SLOW_MAX');
         $cutoff = (int) Configuration::get('DD_CUTOFF_HOUR');
 
+        // v2.0.18 — en «fast», los plazos medidos con los pedidos reales (si están activados y hay muestra) sustituyen
+        // a los generales; la regla del transportista, más específica, va encima.
+        $prep = null;
+        if ($isFast) {
+            $auto = $this->getAutoTiming();
+            if ($auto !== null) {
+                $min = $auto['min'];
+                $max = $auto['max'];
+                $prep = $auto['prep'];
+            }
+        }
+
         $rule = $this->pickCarrierRule($maxKey, $max);
         if ($rule !== null) {
+            if (isset($rule[$minKey]) || isset($rule[$maxKey])) {
+                $prep = null;
+            }
             $min = isset($rule[$minKey]) ? (int) $rule[$minKey] : $min;
             $max = isset($rule[$maxKey]) ? (int) $rule[$maxKey] : $max;
             $cutoff = isset($rule['cutoff']) ? (int) $rule['cutoff'] : $cutoff;
         }
         $min = max(0, $min);
 
-        return ['min' => $min, 'max' => max($min, $max), 'cutoff' => $cutoff];
+        return ['min' => $min, 'max' => max($min, $max), 'cutoff' => $cutoff, 'prep' => $prep];
     }
 
     private function pickCarrierRule(string $maxKey, int $defaultMax): ?array
@@ -701,6 +725,147 @@ class Zeyvro_Deliverydate extends Module
         }
 
         return $best;
+    }
+
+    /**
+     * v2.0.18 — Plazos «fast» medidos con los pedidos reales: mín. = mediana y máx. = percentil 80 de los días
+     * laborables entre el pedido y la entrega. null si está apagado o la muestra es menor que DD_AUTO_MIN_ORDERS.
+     * 'prep' = percentil 80 de los días laborables de preparación (pedido → enviado), para el handlingTime.
+     */
+    private function getAutoTiming(): ?array
+    {
+        if (!Configuration::get('DD_AUTO_TIMING')) {
+            return null;
+        }
+        $s = $this->getAutoStats(false);
+        if ($s === null || (int) $s['n'] < max(1, (int) Configuration::get('DD_AUTO_MIN_ORDERS'))) {
+            return null;
+        }
+
+        return ['min' => (int) $s['min'], 'max' => (int) $s['max'], 'prep' => (int) $s['prep_max']];
+    }
+
+    /**
+     * v2.0.18 — Estadística de plazos guardada en DD_AUTO_STATS (JSON). Se recalcula si tiene más de 24 h, si cambió
+     * la ventana DD_AUTO_DAYS o si se fuerza (al guardar el panel); como mucho una vez por petición. Si el cálculo
+     * falla se queda con la guardada.
+     */
+    private function getAutoStats(bool $force): ?array
+    {
+        static $tried = false;
+        $stats = json_decode((string) Configuration::get('DD_AUTO_STATS'), true);
+        $stats = (is_array($stats) && isset($stats['t'], $stats['n'], $stats['days'])) ? $stats : null;
+        $fresh = $stats !== null && (time() - (int) $stats['t']) < 86400
+            && (int) $stats['days'] === (int) Configuration::get('DD_AUTO_DAYS');
+        if (!$force && ($fresh || $tried)) {
+            return $stats;
+        }
+        $tried = true;
+        $new = $this->computeAutoStats();
+        if ($new === null) {
+            return $stats;
+        }
+        Configuration::updateValue('DD_AUTO_STATS', (string) json_encode($new));
+
+        return $new;
+    }
+
+    /**
+     * v2.0.18 — Lee el historial de estados de los pedidos válidos de los últimos DD_AUTO_DAYS días (máx. 500, los
+     * más recientes) que pasaron por un estado «enviado» y por uno «entregado», y mide en días laborables
+     * (festivos de DD_HOLIDAYS incluidos) preparación (pedido → enviado) y tránsito (enviado → entregado).
+     * null si la consulta falla.
+     */
+    private function computeAutoStats(): ?array
+    {
+        $days = max(7, min(365, (int) Configuration::get('DD_AUTO_DAYS')));
+        $first = function ($flag) {
+            return '(SELECT MIN(h.`date_add`) FROM `' . _DB_PREFIX_ . 'order_history` h
+                INNER JOIN `' . _DB_PREFIX_ . 'order_state` s ON s.`id_order_state` = h.`id_order_state`
+                WHERE h.`id_order` = o.`id_order` AND s.`' . $flag . '` = 1)';
+        };
+        try {
+            $rows = Db::getInstance()->executeS(
+                'SELECT o.`date_add` AS d0, ' . $first('shipped') . ' AS d1, ' . $first('delivery') . ' AS d2
+                 FROM `' . _DB_PREFIX_ . 'orders` o
+                 WHERE o.`valid` = 1 AND o.`date_add` >= DATE_SUB(NOW(), INTERVAL ' . (int) $days . ' DAY)'
+                . Shop::addSqlRestriction(false, 'o') . '
+                 HAVING d1 IS NOT NULL AND d2 IS NOT NULL
+                 ORDER BY o.`id_order` DESC LIMIT 500'
+            );
+        } catch (Throwable $e) {
+            return null;
+        }
+        if ($rows === false) {
+            return null;
+        }
+
+        $holidays = $this->getHolidaysList();
+        $prep = [];
+        $transit = [];
+        $total = [];
+        foreach ($rows as $r) {
+            $t0 = strtotime((string) $r['d0']);
+            $t1 = strtotime((string) $r['d1']);
+            $t2 = strtotime((string) $r['d2']);
+            if (!$t0 || !$t1 || !$t2 || $t1 < $t0 || $t2 < $t1) {
+                continue;
+            }
+            $p = $this->workdaysBetween($t0, $t1, $holidays);
+            $t = $this->workdaysBetween($t1, $t2, $holidays);
+            $prep[] = $p;
+            $transit[] = $t;
+            $total[] = $p + $t;
+        }
+        $min = $this->percentile($total, 0.5);
+
+        return [
+            't' => time(),
+            'days' => $days,
+            'n' => count($total),
+            'min' => $min,
+            'max' => max($min, $this->percentile($total, 0.8)),
+            'prep_med' => $this->percentile($prep, 0.5),
+            'prep_max' => $this->percentile($prep, 0.8),
+            'transit_med' => $this->percentile($transit, 0.5),
+            'transit_max' => $this->percentile($transit, 0.8),
+        ];
+    }
+
+    /**
+     * v2.0.18 — Días laborables (no sábado, domingo ni festivo) que hay desde el día de $from, sin contarlo, hasta
+     * el día de $to, contándolo. Tope 60.
+     */
+    private function workdaysBetween(int $from, int $to, array $holidays): int
+    {
+        $d = (new DateTime())->setTimestamp($from)->setTime(0, 0, 0);
+        $end = (new DateTime())->setTimestamp($to)->setTime(0, 0, 0);
+        $count = 0;
+        for ($i = 0; $i < 400 && $count < 60; ++$i) {
+            $d->modify('+1 day');
+            if ($d > $end) {
+                break;
+            }
+            if (!$this->isNonWorkday($d, $holidays)) {
+                ++$count;
+            }
+        }
+
+        return $count;
+    }
+
+    /**
+     * v2.0.18 — Percentil $p (0-1) por rango más cercano de una lista de enteros; 0 si la lista está vacía. Tope 60.
+     */
+    private function percentile(array $values, float $p): int
+    {
+        $n = count($values);
+        if ($n === 0) {
+            return 0;
+        }
+        sort($values);
+
+        return max(0, min(60, (int) $values[max(0, (int) ceil($p * $n) - 1)]));
     }
 
     private function getDeliveryState($product): string

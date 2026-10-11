@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.0.18 — 2026-10-11
+
+### Añadido (ES)
+- **Plazos calculados con los pedidos reales.** Con la opción activada, en el estado «con stock» los días mínimo y máximo de entrega salen del historial de estados de tus pedidos: se toman los pedidos válidos de los últimos días (90 por defecto, máx. 500) que pasaron por un estado marcado «enviado» y por uno marcado «entregado», y se miden en días laborables (festivos incluidos) la preparación (pedido → enviado) y el tránsito (enviado → entregado). Mínimo = mediana del plazo total; máximo = percentil 80. Con menos pedidos que el mínimo configurado (10 por defecto) se siguen usando los plazos a mano. La regla de un transportista tiene preferencia. El estado «sin stock» sigue con los plazos a mano.
+- Los datos estructurados de envío para Google usan la preparación medida (percentil 80) como `handlingTime` cuando los plazos reales están activos y el transportista no fija sus propios días.
+- Panel: sección «Plazos calculados con los pedidos reales» (`id="zvddAuto"`) con la casilla `DD_AUTO_TIMING` (apagada por defecto, para no cambiar las fechas de quien actualiza), `DD_AUTO_DAYS` y `DD_AUTO_MIN_ORDERS`, y un resumen de lo medido. La estadística se guarda en `DD_AUTO_STATS`, se recalcula al guardar el panel y como mucho una vez al día, y no se consulta en el front mientras la opción esté apagada.
+- `upgrade/upgrade-2.0.18.php`: crea las tres claves solo si no existen; invalida en OPcache solo los `.php` del módulo y limpia la caché. No registra ganchos.
+
+### Added (EN)
+- **Lead times computed from real orders.** When enabled, in the "in stock" state the minimum and maximum delivery days come from your orders' status history: valid orders from the last days (90 by default, up to 500) that went through a status flagged "shipped" and one flagged "delivered" are taken, and preparation (order → shipped) and transit (shipped → delivered) are measured in business days (holidays included). Minimum = median of the total time; maximum = 80th percentile. With fewer orders than the configured minimum (10 by default) the manual values are still used. A carrier's rule takes precedence. The "out of stock" state keeps using the manual values.
+- The shipping structured data for Google uses the measured preparation time (80th percentile) as `handlingTime` when real lead times are on and the carrier does not set its own days.
+- Panel: "Plazos calculados con los pedidos reales" (lead times from real orders) section (`id="zvddAuto"`) with the `DD_AUTO_TIMING` checkbox (off by default, so shops that update keep their dates), `DD_AUTO_DAYS` and `DD_AUTO_MIN_ORDERS`, and a summary of what was measured. The statistics are stored in `DD_AUTO_STATS`, recalculated when the panel is saved and at most once a day, and not queried on the front while the option is off.
+- `upgrade/upgrade-2.0.18.php`: creates the three keys only if missing; invalidates only the module's own `.php` files in OPcache and clears the module cache. Registers no hooks.
+
 ## 2.0.17 — 2026-10-11
 
 ### Añadido (ES)
