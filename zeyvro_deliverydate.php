@@ -29,12 +29,14 @@ class Zeyvro_Deliverydate extends Module
     public const ZV_SCHEMA_KEY = 'ZEYVRODELIVERYDATE_TABV';
     public const ZV_LICENSE_TYPE = 'free';
     public const ZV_HOOKS = ['displayHeader', 'displayProductAdditionalInfo'];     // auto-reparados por zvEnsureHooks en la siguiente carga del BO
+    // v2.0.12 — módulos que ya ponen datos estructurados de la ficha: si alguno está activo, no se añade el JSON-LD de envío.
+    public const ZV_SCHEMA_OTHER_MODULES = ['adpmicrodatos'];
 
     public function __construct()
     {
         $this->name = 'zeyvro_deliverydate';
         $this->tab = 'front_office_features';
-        $this->version = '2.0.11';
+        $this->version = '2.0.12';
         $this->author = 'Zeyvro';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = [
@@ -110,6 +112,8 @@ class Zeyvro_Deliverydate extends Module
         Configuration::updateValue('DD_PADDING_H', 14);
         Configuration::updateValue('DD_SHOW_ICON', 1);
         Configuration::updateValue('DD_DATE_BOLD', 1);
+        Configuration::updateValue('DD_SCHEMA_SHIPPING', 1);
+        Configuration::updateValue('DD_HANDLING_DAYS', 1);
 
         return true;
     }
@@ -155,6 +159,8 @@ class Zeyvro_Deliverydate extends Module
             Configuration::updateValue('DD_PADDING_H', (int) Tools::getValue('DD_PADDING_H'));
             Configuration::updateValue('DD_SHOW_ICON', Tools::getValue('DD_SHOW_ICON') ? 1 : 0);
             Configuration::updateValue('DD_DATE_BOLD', Tools::getValue('DD_DATE_BOLD') ? 1 : 0);
+            Configuration::updateValue('DD_SCHEMA_SHIPPING', Tools::getValue('DD_SCHEMA_SHIPPING') ? 1 : 0);
+            Configuration::updateValue('DD_HANDLING_DAYS', max(0, min(30, (int) Tools::getValue('DD_HANDLING_DAYS'))));
 
             $output .= $this->displayConfirmation($this->l('Configuración guardada correctamente.'));
         }
@@ -163,6 +169,7 @@ class Zeyvro_Deliverydate extends Module
             $this->getConfigValues(),
             [
                 'module_dir' => $this->_path,
+                'dd_schema_other' => $this->activeStructuredDataModule(),
                 'form_action' => AdminController::$currentIndex . '&configure=' . $this->name . '&token=' . Tools::getAdminTokenLite('AdminModules'),
             ]
         ));
@@ -184,6 +191,7 @@ class Zeyvro_Deliverydate extends Module
             'DD_OUT_BG', 'DD_OUT_BORDER', 'DD_OUT_COLOR', 'DD_OUT_BOLD',
             'DD_FONT_SIZE', 'DD_BORDER_RADIUS', 'DD_BORDER_WIDTH',
             'DD_PADDING_V', 'DD_PADDING_H', 'DD_SHOW_ICON', 'DD_DATE_BOLD',
+            'DD_SCHEMA_SHIPPING', 'DD_HANDLING_DAYS',
         ];
         $v = [];
         foreach ($keys as $key) {
@@ -207,11 +215,9 @@ class Zeyvro_Deliverydate extends Module
      */
     public function hookDisplayProductAdditionalInfo($params)
     {
-        if (!Configuration::get('DD_SHOW_PRODUCT')) {
-            return '';
-        }
+        $block = Configuration::get('DD_SHOW_PRODUCT') ? $this->renderDeliveryInfo($params, 'product') : '';
 
-        return $this->renderDeliveryInfo($params, 'product');
+        return $block . $this->renderShippingSchema($params);
     }
 
     /* -----------------------------------------------------------------------
@@ -277,6 +283,123 @@ class Zeyvro_Deliverydate extends Module
         ]);
 
         return $this->display(__FILE__, 'views/templates/hook/deliverydate.tpl');
+    }
+
+    /**
+     * v2.0.12 — Nombre del primer módulo de datos estructurados activo (ZV_SCHEMA_OTHER_MODULES) o ''.
+     */
+    private function activeStructuredDataModule(): string
+    {
+        foreach (self::ZV_SCHEMA_OTHER_MODULES as $name) {
+            if (Module::isEnabled($name)) {
+                return $name;
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * v2.0.12 — JSON-LD con OfferShippingDetails (handlingTime, transitTime, cutoffTime, businessDays) en la ficha.
+     * Una sola vez por petición; nada si está apagado, si otro módulo de datos estructurados está activo o si el
+     * producto sale «Agotado».
+     */
+    private function renderShippingSchema($params): string
+    {
+        static $done = false;
+        if ($done || !Configuration::get('DD_SCHEMA_SHIPPING') || $this->activeStructuredDataModule() !== '') {
+            return '';
+        }
+        $data = $this->buildShippingSchema($params['product'] ?? null);
+        if ($data === null) {
+            return '';
+        }
+        $done = true;
+
+        return '<script type="application/ld+json">'
+            . json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP)
+            . '</script>';
+    }
+
+    /**
+     * Plazos: manipulación 0..DD_HANDLING_DAYS días; tránsito = el resto hasta los días máx. del estado.
+     * Devuelve null si no hay producto, está agotado o falta precio.
+     */
+    private function buildShippingSchema($product): ?array
+    {
+        if (!$product || !(is_array($product) || is_object($product))) {
+            return null;
+        }
+        $state = $this->getDeliveryState($product);
+        if ($state === 'out') {
+            return null;
+        }
+        $get = function ($key) use ($product) {
+            if (is_array($product) || $product instanceof ArrayAccess) {
+                return $product[$key] ?? null;
+            }
+
+            return $product->$key ?? null;
+        };
+        $price = $get('price_amount');
+        $name = $get('name');
+        if ($price === null || $price === '' || !$name) {
+            return null;
+        }
+
+        $isFast = ($state === 'fast');
+        $daysMin = max(0, (int) Configuration::get($isFast ? 'DD_DAYS_FAST_MIN' : 'DD_DAYS_SLOW_MIN'));
+        $daysMax = max($daysMin, (int) Configuration::get($isFast ? 'DD_DAYS_FAST_MAX' : 'DD_DAYS_SLOW_MAX'));
+        $handlingMax = min(max(0, (int) Configuration::get('DD_HANDLING_DAYS')), $daysMax);
+        $transitMax = $daysMax - $handlingMax;
+        $transitMin = min($daysMin, $transitMax);
+
+        $iso = Country::getIsoById((int) Configuration::get('PS_COUNTRY_DEFAULT'));
+        if (!$iso) {
+            $iso = (string) ($this->context->country->iso_code ?? '');
+        }
+        $cutoff = sprintf('%02d:00:00%s', max(0, min(23, (int) Configuration::get('DD_CUTOFF_HOUR'))), (new DateTime('now'))->format('P'));
+        $days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+
+        $shipping = [
+            '@type' => 'OfferShippingDetails',
+            'shippingDestination' => ['@type' => 'DefinedRegion', 'addressCountry' => $iso],
+            'deliveryTime' => [
+                '@type' => 'ShippingDeliveryTime',
+                'handlingTime' => ['@type' => 'QuantitativeValue', 'minValue' => 0, 'maxValue' => $handlingMax, 'unitCode' => 'DAY'],
+                'transitTime' => ['@type' => 'QuantitativeValue', 'minValue' => $transitMin, 'maxValue' => $transitMax, 'unitCode' => 'DAY'],
+                'cutoffTime' => $cutoff,
+                'businessDays' => [
+                    '@type' => 'OpeningHoursSpecification',
+                    'dayOfWeek' => array_map(function ($d) {
+                        return 'https://schema.org/' . $d;
+                    }, $days),
+                ],
+            ],
+        ];
+        $offer = [
+            '@type' => 'Offer',
+            'price' => (string) $price,
+            'priceCurrency' => (string) ($this->context->currency->iso_code ?? ''),
+            'availability' => 'https://schema.org/' . ($isFast ? 'InStock' : 'BackOrder'),
+            'shippingDetails' => $shipping,
+        ];
+        $url = $get('url');
+        if ($url) {
+            $offer['url'] = (string) $url;
+        }
+        $data = ['@context' => 'https://schema.org', '@type' => 'Product', 'name' => (string) $name];
+        if ($url) {
+            $data['url'] = (string) $url;
+        }
+        $cover = $get('cover');
+        $image = is_array($cover) ? ($cover['bySize']['large_default']['url'] ?? ($cover['large']['url'] ?? null)) : null;
+        if ($image) {
+            $data['image'] = (string) $image;
+        }
+        $data['offers'] = $offer;
+
+        return $data;
     }
 
     private function getDeliveryState($product): string

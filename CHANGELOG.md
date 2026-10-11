@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.0.12 — 2026-10-11
+
+### Añadido (ES)
+- **Datos estructurados de envío para Google** en la ficha de producto: JSON-LD `Product` → `Offer` → `OfferShippingDetails` con `deliveryTime` (`handlingTime`, `transitTime`, `cutoffTime` con la hora de corte y `businessDays` de lunes a viernes). Los plazos salen de los días de la entrega rápida o normal del panel: la preparación va de 0 a «días máx. de preparación» (por defecto 1) y el resto de los días máx. es tránsito. No se añade si el producto sale «Agotado» ni si otro módulo de datos estructurados está activo (hoy: `adpmicrodatos`), para no duplicarlos. Se imprime una sola vez por página.
+- Panel: sección «Datos estructurados de envío para Google» (casilla `DD_SCHEMA_SHIPPING`, activada por defecto, y `DD_HANDLING_DAYS`), con aviso si hay otro módulo de datos estructurados activo.
+- `upgrade/upgrade-2.0.12.php`: crea las dos claves nuevas solo si no existen, sin tablas ni ganchos nuevos; invalida en OPcache solo los `.php` del módulo y limpia la caché. Idempotente.
+
+### Added (EN)
+- **Structured shipping data for Google** on the product page: JSON-LD `Product` → `Offer` → `OfferShippingDetails` with `deliveryTime` (`handlingTime`, `transitTime`, `cutoffTime` from the cut-off hour, and `businessDays` Monday to Friday). Times come from the fast or normal delivery days in the panel: handling runs from 0 to "max handling days" (default 1) and the rest of the max days is transit. It is not added when the product shows "Sold out" or when another structured-data module is active (today: `adpmicrodatos`), to avoid duplicates. Printed once per page.
+- Panel: "Structured shipping data for Google" section (`DD_SCHEMA_SHIPPING` checkbox, on by default, and `DD_HANDLING_DAYS`), with a notice when another structured-data module is active.
+- `upgrade/upgrade-2.0.12.php`: creates the two new keys only if missing, no new tables or hooks; invalidates only the module's own `.php` files in OPcache and clears the module cache. Idempotent.
+
 ## 2.0.11 — 2026-10-11
 
 ### Corregido (ES)

@@ -253,6 +253,33 @@ hr.dd-sep { border: none; border-top: 1px solid #e8eaed; margin: 14px 0; }
         </div>
     </div>
 
+    {* ===== SECCIÓN 2-bis: DATOS ESTRUCTURADOS DE ENVÍO (v2.0.12) ===== *}
+    <div class="dd-section" id="zvddShipping">
+        <div class="dd-section__header">
+            <span class="dd-section__icon">🔎</span>
+            <h3>Datos estructurados de envío para Google</h3>
+        </div>
+        <div class="dd-section__body">
+            <div class="dd-grid-2">
+                <label class="dd-toggle">
+                    <input type="checkbox" name="DD_SCHEMA_SHIPPING" value="1" {if $DD_SCHEMA_SHIPPING}checked{/if}>
+                    <div>
+                        <span>Añadir OfferShippingDetails en la ficha</span>
+                        <small>Plazo de preparación, plazo de tránsito, hora de corte y días laborables, para Google</small>
+                    </div>
+                </label>
+                <div class="dd-field">
+                    <label>📦 Días máx. de preparación del pedido</label>
+                    <input type="number" name="DD_HANDLING_DAYS" value="{$DD_HANDLING_DAYS|escape:'html':'UTF-8'}" min="0" max="30">
+                    <small style="color:#888;font-size:0.78rem">El resto de los días máx. del estado de stock se cuenta como tránsito</small>
+                </div>
+            </div>
+            {if $dd_schema_other}
+                <p class="dd-hint" id="zvddShippingOther">⚠️ El módulo «{$dd_schema_other|escape:'html':'UTF-8'}» ya añade datos estructurados y está activo: este módulo no añade los suyos para no duplicarlos.</p>
+            {/if}
+        </div>
+    </div>
+
     {* ===== SECCIÓN 3: DISEÑO GENERAL ===== *}
     <div class="dd-section">
         <div class="dd-section__header">
