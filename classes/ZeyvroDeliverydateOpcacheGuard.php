@@ -55,6 +55,15 @@ class ZeyvroDeliverydateOpcacheGuard
         }
 
         self::invalidateAll($moduleDir);
+        // El fichero principal es el que se está ejecutando: invalidarlo lo saca de OPcache y la siguiente
+        // petición lo recompilaría tarde. Se recompila desde el disco actual para que quede cacheado.
+        if (function_exists('opcache_compile_file')) {
+            try {
+                @opcache_compile_file($mainFile);
+            } catch (Throwable $t) {
+                // best-effort: nunca rompe la petición
+            }
+        }
         Configuration::updateValue(self::CONFIG_KEY, $mtime);
     }
 

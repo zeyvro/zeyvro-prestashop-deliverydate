@@ -1,9 +1,9 @@
-# FUNCIONES — zeyvro_deliverydate 2.0.10
+# FUNCIONES — zeyvro_deliverydate 2.0.11
 
-- Fecha: 2026-10-11 (obrera F02, cadena automática; F01 era la 2.0.9)
-- Medido en: el código de la rama `feature/v2.0.7` de este repo (con los cambios de la 2.0.10), el mismo que empaqueta `build-module-zip.py` en `C:\Dev\releases\zeyvro_deliverydate\2.0.10\`.
+- Fecha: 2026-10-11 (obrera F02B, cadena automática; F01 era la 2.0.9, F02 la 2.0.10 no publicada)
+- Medido en: el código de la rama `feature/v2.0.7` de este repo (con los cambios de la 2.0.10 y 2.0.11), el mismo que empaqueta `build-module-zip.py` en `C:\Dev\releases\zeyvro_deliverydate\2.0.11\`.
 - Líneas: `fichero:inicio-fin` (inicio = firma de la función; fin = su llave de cierre). Sin fichero = `zeyvro_deliverydate.php`.
-- Índice: F01 de la cadena (base). Sobre la 2.0.7 (13 funciones): se quitan `header` y `displayProductButtons` (F6 desaparece), entran el guard de OPcache (F14) y el upgrade 2.0.9 (F15); compatibilidad anunciada hasta 9.2.0 y trait sincronizado con `_shared`. La 2.0.8 está descartada: no existe.
+- Índice: F01 de la cadena (base). Sobre la 2.0.7 (13 funciones): se quitan `header` y `displayProductButtons` (F6 desaparece), entran el guard de OPcache (F14) y el upgrade 2.0.9 (F15); compatibilidad anunciada hasta 9.2.0 y trait sincronizado con `_shared`. La 2.0.8 está descartada: no existe. La 2.0.10 no se publicó; su contenido (F9, F16) sale en la 2.0.11, que además arregla el guard (F14, F17).
 
 | ID | Función | Dónde | Qué hace |
 |---|---|---|---|
@@ -19,6 +19,7 @@
 | F11 | Auto-upgrade | `runAutoUpgrade` :437-510 · `isModuleManagerRequest` :517-522 · sellos :498 y :499-502 | En el BO ejecuta los `upgrade/*.php` pendientes, salvo en `/improve/modules/`; sella `ZEYVRODELIVERYDATE_VERSION` y `module.version`. |
 | F12 | Upgrade 2.0.7 | `upgrade/upgrade-2.0.7.php:26-62` | Desregistra `displayProductPriceBlock`, conserva `DD_SHOW_LISTING` y `DD_SHOW_SEARCH`, invalida en OPcache solo los `.php` del módulo y limpia la caché del módulo. |
 | F13 | Upgrades 2.0.2-2.0.6 | `upgrade/upgrade-2.0.2.php:12-17` … `upgrade-2.0.5.php:18-23` · `upgrade/upgrade-2.0.6.php:22-52` · `clearAllCaches` en `classes/ZeyvroModuleTrait.php:411-419` | 2.0.2-2.0.5 limpian la caché del módulo; 2.0.6 además invalida en OPcache sus `.php`. |
-| F14 | Guard de OPcache | `classes/ZeyvroDeliverydateOpcacheGuard.php:32-59` (`ensure`) · `:61-75` (`invalidateAll`) · llamada en `zeyvro_deliverydate.php:15-16` | Antes de cargar ninguna otra clase del módulo, compara el `filemtime` de `zeyvro_deliverydate.php` con el guardado en `ZEYVRODELIVERYDATE_OPCACHE_MTIME`; si no coinciden, invalida en OPcache todos los `.php` del módulo y guarda la marca nueva. Sin OPcache o en CLI no hace nada. |
+| F14 | Guard de OPcache | `classes/ZeyvroDeliverydateOpcacheGuard.php:32-68` (`ensure`) · `:70-84` (`invalidateAll`) · llamada en `zeyvro_deliverydate.php:15-16` | Antes de cargar ninguna otra clase del módulo, compara el `filemtime` de `zeyvro_deliverydate.php` con el guardado en `ZEYVRODELIVERYDATE_OPCACHE_MTIME`; si no coinciden, invalida en OPcache todos los `.php` del módulo, recompila el fichero principal en ejecución (`opcache_compile_file`, desde la 2.0.11: antes quedaba fuera de OPcache y fallaba la prueba u3 del smoke) y guarda la marca nueva. Sin OPcache o en CLI no hace nada. |
 | F15 | Upgrade 2.0.9 | `upgrade/upgrade-2.0.9.php:29-133` (`upgrade_module_2_0_9`) · `:139-150` (`zeyvro_deliverydate_upgrade_2_0_9_hook_ok`) | Desregistra `header` y `displayProductButtons`; registra `displayHeader` con `registerHook()` en try/catch y, si no queda, con inserción idempotente en `hook_module`; devuelve false si `displayHeader` queda sin registrar; invalida en OPcache los `.php` del módulo y limpia la caché. |
-| F16 | Upgrade 2.0.10 | `upgrade/upgrade-2.0.10.php:19-49` (`upgrade_module_2_0_10`) | Sin cambios de esquema, claves ni ganchos: invalida en OPcache solo los `.php` del módulo y limpia la caché; devuelve true. |
+| F16 | Upgrade 2.0.10 | `upgrade/upgrade-2.0.10.php:19-49` (`upgrade_module_2_0_10`) | Sin cambios de esquema, claves ni ganchos: invalida en OPcache solo los `.php` del módulo y limpia la caché; devuelve true. (Versión no publicada; el fichero se conserva para quien la tenga instalada.) |
+| F17 | Upgrade 2.0.11 | `upgrade/upgrade-2.0.11.php:20-50` (`upgrade_module_2_0_11`) | Sin cambios de esquema, claves ni ganchos: invalida en OPcache solo los `.php` del módulo y limpia la caché; devuelve true. |

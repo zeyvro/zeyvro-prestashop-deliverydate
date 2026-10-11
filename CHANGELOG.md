@@ -1,6 +1,18 @@
 # Changelog
 
-## 2.0.10 — 2026-10-11
+## 2.0.11 — 2026-10-11
+
+### Corregido (ES)
+- **Guard de OPcache** (`classes/ZeyvroDeliverydateOpcacheGuard.php`): al invalidar los `.php` del módulo también invalidaba el fichero principal que se estaba ejecutando, que quedaba fuera de OPcache (la prueba de actualización del smoke fallaba con «zeyvro_deliverydate.php no quedó en OPcache»). Ahora, tras invalidar, recompila el fichero principal desde el disco (`opcache_compile_file`) para que quede cacheado con el código nuevo.
+- **La 2.0.10 no se publicó.** Su contenido (la fecha de entrega en el idioma de la tienda, ver abajo) sale por primera vez en esta versión; quien actualice desde la 2.0.9 recibe ambos cambios.
+- `upgrade/upgrade-2.0.11.php`: sin cambios de esquema, claves ni ganchos. Invalida en OPcache solo los `.php` del módulo y limpia la caché del módulo. Idempotente.
+
+### Fixed (EN)
+- **OPcache guard** (`classes/ZeyvroDeliverydateOpcacheGuard.php`): when invalidating the module's `.php` files it also invalidated the main file being executed, which was left out of OPcache (the smoke upgrade test failed with "zeyvro_deliverydate.php was not in OPcache"). After invalidating, it now recompiles the main file from disk (`opcache_compile_file`) so it stays cached with the new code.
+- **2.0.10 was never published.** Its content (the delivery date in the shop language, see below) ships for the first time in this version; anyone upgrading from 2.0.9 gets both changes.
+- `upgrade/upgrade-2.0.11.php`: no schema, key or hook changes. It invalidates only the module's own `.php` files in OPcache and clears the module cache. Idempotent.
+
+## 2.0.10 — 2026-10-11 (no publicada / not published)
 
 ### Cambiado (ES)
 - **La fecha de entrega sale en el idioma de la tienda** (antes salía siempre en español). Se usa el idioma de la petición (`$context->language`): español («lunes 24 de febrero»), inglés («Monday 24 February»), francés, alemán, italiano, portugués y neerlandés tienen nombres de día y mes propios; cualquier otro idioma sale en inglés. Una tienda en español se ve igual que antes. Las etiquetas («Recíbelo el…») y los iconos siguen siendo los que el comerciante escribe en el panel.
