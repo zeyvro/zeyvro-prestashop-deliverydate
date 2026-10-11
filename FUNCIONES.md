@@ -1,4 +1,6 @@
-# FUNCIONES — zeyvro_deliverydate 2.0.21
+# FUNCIONES — zeyvro_deliverydate 2.0.22
+
+> 2.0.22 (obrera F99, pasada completa): sin función nueva. Solo añade `upgrade/upgrade-2.0.22.php` (F55); el código de `zeyvro_deliverydate.php` no se mueve respecto a la 2.0.21, así que las demás filas conservan sus líneas.
 
 > 2.0.21 (obrera F09, arreglo del Validator): sin función nueva. El HTML del correo (F33) y el `<script>` JSON-LD (F19) pasan de `zeyvro_deliverydate.php` a `views/templates/hook/email.tpl` y `schema.tpl`; `views/js/deliverydate.js` lleva la cabecera de licencia. Añade `upgrade/upgrade-2.0.21.php` (F54). `hookActionEmailAddAfterContent` queda en :258-285 y `renderShippingSchema` en :478-495; las demás filas llevan las líneas de la 2.0.19.
 
@@ -68,3 +70,4 @@
 | F52 | Upgrade 2.0.19 | `upgrade/upgrade-2.0.19.php:22-52` (`upgrade_module_2_0_19`) | Sin claves, tablas ni ganchos nuevos: invalida en OPcache solo los `.php` del módulo y limpia la caché; devuelve true. No registra ganchos. |
 | F53 | Upgrade 2.0.20 | `upgrade/upgrade-2.0.20.php:22-52` (`upgrade_module_2_0_20`) | Pasada completa, sin función nueva: sin claves, tablas ni ganchos nuevos; invalida en OPcache solo los `.php` del módulo y limpia la caché; devuelve true. No registra ganchos. |
 | F54 | Upgrade 2.0.21 | `upgrade/upgrade-2.0.21.php:22-52` (`upgrade_module_2_0_21`) | Arreglo del Validator, sin función nueva: sin claves, tablas ni ganchos nuevos; invalida en OPcache solo los `.php` del módulo y limpia la caché; devuelve true. No registra ganchos. |
+| F55 | Upgrade 2.0.22 | `upgrade/upgrade-2.0.22.php:22-52` (`upgrade_module_2_0_22`) | Pasada completa, sin función nueva: sin claves, tablas ni ganchos nuevos; invalida en OPcache solo los `.php` del módulo y limpia la caché; devuelve true. No registra ganchos. |
