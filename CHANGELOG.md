@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.0.17 — 2026-10-11
+
+### Añadido (ES)
+- **Cuenta atrás hasta la hora de corte.** Dentro del bloque de la ficha de producto, del carrito y del checkout sale «Pídelo en las próximas 02:15:09», con el contador en marcha cada segundo, mientras falte tiempo para la hora límite de pedido de hoy (la del transportista si tiene regla, si no la general). No sale si la hora ya pasó, si hoy es sábado, domingo o festivo, ni en el estado «Agotado». Al llegar a cero desaparece. Los segundos restantes los calcula el servidor (no depende del reloj del visitante).
+- Panel: sección «Cuenta atrás hasta la hora de corte» (`id="zvddCountdown"`) con la casilla `DD_SHOW_COUNTDOWN` (activada por defecto) y el texto previo `DD_LABEL_COUNTDOWN` (por defecto «Pídelo en las próximas»).
+- `views/js/deliverydate.js` (cargado desde `displayHeader`, ya registrado: sin ganchos nuevos) y estilos en `deliverydate.css`.
+- `upgrade/upgrade-2.0.17.php`: crea las dos claves solo si no existen; invalida en OPcache solo los `.php` del módulo y limpia la caché. No registra ganchos.
+
+### Added (EN)
+- **Countdown to the order cut-off.** Inside the block on the product page, the cart and the checkout it shows "Pídelo en las próximas 02:15:09" (the label is editable), ticking every second, while there is time left before today's order cut-off (the carrier's if it has a rule, otherwise the general one). It does not show once the hour has passed, on Saturdays, Sundays or holidays, or in the "out of stock" state. It disappears at zero. The remaining seconds are computed by the server (it does not depend on the visitor's clock).
+- Panel: "Cuenta atrás hasta la hora de corte" (countdown) section (`id="zvddCountdown"`) with the `DD_SHOW_COUNTDOWN` checkbox (on by default) and the `DD_LABEL_COUNTDOWN` text before the timer (default "Pídelo en las próximas").
+- `views/js/deliverydate.js` (loaded from `displayHeader`, already registered: no new hooks) and styles in `deliverydate.css`.
+- `upgrade/upgrade-2.0.17.php`: creates the two keys only if missing; invalidates only the module's own `.php` files in OPcache and clears the module cache. Registers no hooks.
+
 ## 2.0.16 — 2026-10-11
 
 ### Cambiado (ES)

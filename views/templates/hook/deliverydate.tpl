@@ -36,6 +36,9 @@
                     <span class="dd-date">{$dd_date|escape:'html':'UTF-8'}</span>
                 {/if}
             {/if}
+            {if $dd_countdown > 0}
+                <span class="dd-countdown" data-dd-seconds="{$dd_countdown|intval}">{$dd_countdown_label|escape:'html':'UTF-8'} <strong class="dd-countdown__time">{$dd_countdown_time|escape:'html':'UTF-8'}</strong></span>
+            {/if}
         </span>
     {/if}
 

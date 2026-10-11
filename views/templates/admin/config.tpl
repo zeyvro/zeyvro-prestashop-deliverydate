@@ -265,6 +265,30 @@ hr.dd-sep { border: none; border-top: 1px solid #e8eaed; margin: 14px 0; }
         </div>
     </div>
 
+    {* ===== SECCIÓN 1-ter: CUENTA ATRÁS HASTA LA HORA DE CORTE (v2.0.17) ===== *}
+    <div class="dd-section" id="zvddCountdown">
+        <div class="dd-section__header">
+            <span class="dd-section__icon">⏳</span>
+            <h3>Cuenta atrás hasta la hora de corte</h3>
+        </div>
+        <div class="dd-section__body">
+            <div class="dd-grid-2">
+                <label class="dd-toggle">
+                    <input type="checkbox" name="DD_SHOW_COUNTDOWN" value="1" {if $DD_SHOW_COUNTDOWN}checked{/if}>
+                    <div>
+                        <span>⏳ Mostrar la cuenta atrás</span>
+                        <small>En la ficha, el carrito y el checkout, mientras falte tiempo para la hora límite de pedido de hoy (no sale en fines de semana ni festivos)</small>
+                    </div>
+                </label>
+                <div class="dd-field">
+                    <label>Texto antes del contador</label>
+                    <input type="text" name="DD_LABEL_COUNTDOWN" value="{$DD_LABEL_COUNTDOWN|escape:'html':'UTF-8'}">
+                    <small style="color:#888;font-size:0.78rem">Ej: «Pídelo en las próximas» → Pídelo en las próximas 02:15:09</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
     {* ===== SECCIÓN 2: COMPORTAMIENTO ===== *}
     <div class="dd-section">
         <div class="dd-section__header">

@@ -38,7 +38,7 @@ class Zeyvro_Deliverydate extends Module
     {
         $this->name = 'zeyvro_deliverydate';
         $this->tab = 'front_office_features';
-        $this->version = '2.0.16';
+        $this->version = '2.0.17';
         $this->author = 'Zeyvro';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = [
@@ -123,6 +123,8 @@ class Zeyvro_Deliverydate extends Module
         Configuration::updateValue('DD_SHOW_CART', 1);
         Configuration::updateValue('DD_SHOW_CHECKOUT', 1);
         Configuration::updateValue('DD_SHOW_EMAIL', 1);
+        Configuration::updateValue('DD_SHOW_COUNTDOWN', 1);
+        Configuration::updateValue('DD_LABEL_COUNTDOWN', 'Pídelo en las próximas');
 
         return true;
     }
@@ -174,6 +176,8 @@ class Zeyvro_Deliverydate extends Module
             Configuration::updateValue('DD_SHOW_CART', Tools::getValue('DD_SHOW_CART') ? 1 : 0);
             Configuration::updateValue('DD_SHOW_CHECKOUT', Tools::getValue('DD_SHOW_CHECKOUT') ? 1 : 0);
             Configuration::updateValue('DD_SHOW_EMAIL', Tools::getValue('DD_SHOW_EMAIL') ? 1 : 0);
+            Configuration::updateValue('DD_SHOW_COUNTDOWN', Tools::getValue('DD_SHOW_COUNTDOWN') ? 1 : 0);
+            Configuration::updateValue('DD_LABEL_COUNTDOWN', Tools::getValue('DD_LABEL_COUNTDOWN'));
 
             $output .= $this->displayConfirmation($this->l('Configuración guardada correctamente.'));
         }
@@ -207,6 +211,7 @@ class Zeyvro_Deliverydate extends Module
             'DD_PADDING_V', 'DD_PADDING_H', 'DD_SHOW_ICON', 'DD_DATE_BOLD',
             'DD_SCHEMA_SHIPPING', 'DD_HANDLING_DAYS',
             'DD_SHOW_CART', 'DD_SHOW_CHECKOUT', 'DD_SHOW_EMAIL',
+            'DD_SHOW_COUNTDOWN', 'DD_LABEL_COUNTDOWN',
         ];
         $v = [];
         foreach ($keys as $key) {
@@ -275,6 +280,10 @@ class Zeyvro_Deliverydate extends Module
     public function hookDisplayHeader()
     {
         $this->context->controller->addCSS($this->_path . 'views/css/deliverydate.css');
+        // v2.0.17 — la cuenta atrás hasta la hora de corte necesita su JS (DD_SHOW_COUNTDOWN).
+        if (Configuration::get('DD_SHOW_COUNTDOWN')) {
+            $this->context->controller->addJS($this->_path . 'views/js/deliverydate.js');
+        }
     }
 
     /**
@@ -334,7 +343,28 @@ class Zeyvro_Deliverydate extends Module
             'icon' => (string) Configuration::get($isFast ? 'DD_ICON_FAST' : 'DD_ICON_SLOW'),
             'label' => (string) Configuration::get($isFast ? 'DD_LABEL_FAST' : 'DD_LABEL_SLOW'),
             'date' => ($dateMin === $dateMax) ? $dateMin : $dateMin . ' – ' . $dateMax,
+            'countdown' => $this->secondsToCutoff($timing['cutoff']),
         ];
+    }
+
+    /**
+     * v2.0.17 — Segundos que faltan hoy hasta la hora de corte. 0 (sin cuenta atrás) si está apagada, si la hora de
+     * corte ya pasó o si hoy no es día laborable (sábado, domingo o festivo): ese pedido ya cuenta desde el siguiente
+     * día laborable.
+     */
+    private function secondsToCutoff(int $cutoff): int
+    {
+        if (!Configuration::get('DD_SHOW_COUNTDOWN')) {
+            return 0;
+        }
+        $now = new DateTime('now');
+        if ($this->isNonWorkday($now, $this->getHolidaysList())) {
+            return 0;
+        }
+        $end = clone $now;
+        $end->setTime(max(0, min(23, $cutoff)), 0, 0);
+
+        return max(0, $end->getTimestamp() - $now->getTimestamp());
     }
 
     /**
@@ -347,7 +377,7 @@ class Zeyvro_Deliverydate extends Module
             return '';
         }
 
-        return $this->renderBlock($data['state'], $data['icon'], $data['label'], $data['date'], $context);
+        return $this->renderBlock($data['state'], $data['icon'], $data['label'], $data['date'], $context, $data['countdown']);
     }
 
     private function renderDeliveryInfo($params, string $context = 'product'): string
@@ -378,10 +408,10 @@ class Zeyvro_Deliverydate extends Module
         $dateMax = $this->getDeliveryDate($daysMax, $timing['cutoff']);
         $dateDisplay = ($dateMin === $dateMax) ? $dateMin : $dateMin . ' – ' . $dateMax;
 
-        return $this->renderBlock($state, $icon, $label, $dateDisplay, $context);
+        return $this->renderBlock($state, $icon, $label, $dateDisplay, $context, $this->secondsToCutoff($timing['cutoff']));
     }
 
-    private function renderBlock(string $state, string $icon, string $label, string $date, string $context): string
+    private function renderBlock(string $state, string $icon, string $label, string $date, string $context, int $countdown = 0): string
     {
         $stateUpper = strtoupper($state);
         $bg = Configuration::get('DD_' . $stateUpper . '_BG');
@@ -402,6 +432,9 @@ class Zeyvro_Deliverydate extends Module
             'dd_show_icon' => (bool) Configuration::get('DD_SHOW_ICON'),
             'dd_date_bold' => (bool) Configuration::get('DD_DATE_BOLD'),
             'dd_context' => $context,
+            'dd_countdown' => $countdown,
+            'dd_countdown_label' => (string) Configuration::get('DD_LABEL_COUNTDOWN'),
+            'dd_countdown_time' => sprintf('%02d:%02d:%02d', intdiv($countdown, 3600), intdiv($countdown % 3600, 60), $countdown % 60),
             'dd_style' => sprintf(
                 'background:%s;border:%dpx solid %s;color:%s;border-radius:%dpx;padding:%dpx %dpx;font-size:%srem;font-weight:%s;',
                 $bg, $bwidth, $border, $color, $radius, $padV, $padH, $fsize,
