@@ -34,7 +34,7 @@ class Zeyvro_Deliverydate extends Module
     {
         $this->name = 'zeyvro_deliverydate';
         $this->tab = 'front_office_features';
-        $this->version = '2.0.9';
+        $this->version = '2.0.10';
         $this->author = 'Zeyvro';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = [
@@ -321,7 +321,7 @@ class Zeyvro_Deliverydate extends Module
 
         $target = $this->nextWorkday($start, $holidays, $daysOffset);
 
-        return $this->formatDateSpanish($target);
+        return $this->formatDate($target);
     }
 
     private function nextWorkday(DateTime $date, array $holidays, int $days): DateTime
@@ -367,13 +367,69 @@ class Zeyvro_Deliverydate extends Module
         return $result;
     }
 
-    private function formatDateSpanish(DateTime $date): string
+    /**
+     * v2.0.10 — Fecha en el idioma de la tienda (el de la petición: $context->language). Idiomas con nombres
+     * de día y mes propios: es, en, fr, de, it, pt, nl. Cualquier otro idioma sale en inglés; sin idioma en el
+     * contexto, en español (el comportamiento de siempre).
+     */
+    private function formatDate(DateTime $date): string
     {
-        $dias = [1 => 'lunes', 2 => 'martes', 3 => 'miércoles', 4 => 'jueves', 5 => 'viernes', 6 => 'sábado', 7 => 'domingo'];
-        $meses = [1 => 'enero', 2 => 'febrero', 3 => 'marzo', 4 => 'abril', 5 => 'mayo', 6 => 'junio',
-            7 => 'julio', 8 => 'agosto', 9 => 'septiembre', 10 => 'octubre', 11 => 'noviembre', 12 => 'diciembre'];
+        $iso = strtolower((string) ($this->context->language->iso_code ?? ''));
+        if ($iso === '') {
+            $iso = 'es';
+        }
 
-        return $dias[(int) $date->format('N')] . ' ' . (int) $date->format('j') . ' de ' . $meses[(int) $date->format('n')];
+        $names = [
+            'es' => [
+                'pattern' => '{d} {j} de {m}',
+                'days' => [1 => 'lunes', 2 => 'martes', 3 => 'miércoles', 4 => 'jueves', 5 => 'viernes', 6 => 'sábado', 7 => 'domingo'],
+                'months' => [1 => 'enero', 2 => 'febrero', 3 => 'marzo', 4 => 'abril', 5 => 'mayo', 6 => 'junio',
+                    7 => 'julio', 8 => 'agosto', 9 => 'septiembre', 10 => 'octubre', 11 => 'noviembre', 12 => 'diciembre'],
+            ],
+            'en' => [
+                'pattern' => '{d} {j} {m}',
+                'days' => [1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5 => 'Friday', 6 => 'Saturday', 7 => 'Sunday'],
+                'months' => [1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April', 5 => 'May', 6 => 'June',
+                    7 => 'July', 8 => 'August', 9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December'],
+            ],
+            'fr' => [
+                'pattern' => '{d} {j} {m}',
+                'days' => [1 => 'lundi', 2 => 'mardi', 3 => 'mercredi', 4 => 'jeudi', 5 => 'vendredi', 6 => 'samedi', 7 => 'dimanche'],
+                'months' => [1 => 'janvier', 2 => 'février', 3 => 'mars', 4 => 'avril', 5 => 'mai', 6 => 'juin',
+                    7 => 'juillet', 8 => 'août', 9 => 'septembre', 10 => 'octobre', 11 => 'novembre', 12 => 'décembre'],
+            ],
+            'de' => [
+                'pattern' => '{d}, {j}. {m}',
+                'days' => [1 => 'Montag', 2 => 'Dienstag', 3 => 'Mittwoch', 4 => 'Donnerstag', 5 => 'Freitag', 6 => 'Samstag', 7 => 'Sonntag'],
+                'months' => [1 => 'Januar', 2 => 'Februar', 3 => 'März', 4 => 'April', 5 => 'Mai', 6 => 'Juni',
+                    7 => 'Juli', 8 => 'August', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Dezember'],
+            ],
+            'it' => [
+                'pattern' => '{d} {j} {m}',
+                'days' => [1 => 'lunedì', 2 => 'martedì', 3 => 'mercoledì', 4 => 'giovedì', 5 => 'venerdì', 6 => 'sabato', 7 => 'domenica'],
+                'months' => [1 => 'gennaio', 2 => 'febbraio', 3 => 'marzo', 4 => 'aprile', 5 => 'maggio', 6 => 'giugno',
+                    7 => 'luglio', 8 => 'agosto', 9 => 'settembre', 10 => 'ottobre', 11 => 'novembre', 12 => 'dicembre'],
+            ],
+            'pt' => [
+                'pattern' => '{d}, {j} de {m}',
+                'days' => [1 => 'segunda-feira', 2 => 'terça-feira', 3 => 'quarta-feira', 4 => 'quinta-feira', 5 => 'sexta-feira', 6 => 'sábado', 7 => 'domingo'],
+                'months' => [1 => 'janeiro', 2 => 'fevereiro', 3 => 'março', 4 => 'abril', 5 => 'maio', 6 => 'junho',
+                    7 => 'julho', 8 => 'agosto', 9 => 'setembro', 10 => 'outubro', 11 => 'novembro', 12 => 'dezembro'],
+            ],
+            'nl' => [
+                'pattern' => '{d} {j} {m}',
+                'days' => [1 => 'maandag', 2 => 'dinsdag', 3 => 'woensdag', 4 => 'donderdag', 5 => 'vrijdag', 6 => 'zaterdag', 7 => 'zondag'],
+                'months' => [1 => 'januari', 2 => 'februari', 3 => 'maart', 4 => 'april', 5 => 'mei', 6 => 'juni',
+                    7 => 'juli', 8 => 'augustus', 9 => 'september', 10 => 'oktober', 11 => 'november', 12 => 'december'],
+            ],
+        ];
+        $lang = $names[$iso] ?? $names['en'];
+
+        return strtr($lang['pattern'], [
+            '{d}' => $lang['days'][(int) $date->format('N')],
+            '{j}' => (string) (int) $date->format('j'),
+            '{m}' => $lang['months'][(int) $date->format('n')],
+        ]);
     }
 
     // ─── AUTO-UPGRADE §7.1 ───────────────────────────────────────────────────

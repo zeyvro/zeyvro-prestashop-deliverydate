@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.10 — 2026-10-11
+
+### Cambiado (ES)
+- **La fecha de entrega sale en el idioma de la tienda** (antes salía siempre en español). Se usa el idioma de la petición (`$context->language`): español («lunes 24 de febrero»), inglés («Monday 24 February»), francés, alemán, italiano, portugués y neerlandés tienen nombres de día y mes propios; cualquier otro idioma sale en inglés. Una tienda en español se ve igual que antes. Las etiquetas («Recíbelo el…») y los iconos siguen siendo los que el comerciante escribe en el panel.
+- `upgrade/upgrade-2.0.10.php`: sin cambios de esquema, claves ni ganchos. Invalida en OPcache solo los `.php` del módulo y limpia la caché del módulo. Idempotente.
+
+### Changed (EN)
+- **The delivery date is shown in the shop language** (it was always in Spanish). It uses the request language (`$context->language`): Spanish ("lunes 24 de febrero"), English ("Monday 24 February"), French, German, Italian, Portuguese and Dutch have their own day and month names; any other language is shown in English. A Spanish shop looks the same as before. The labels ("Recíbelo el…") and icons remain whatever the merchant types in the panel.
+- `upgrade/upgrade-2.0.10.php`: no schema, key or hook changes. It invalidates only the module's own `.php` files in OPcache and clears the module cache. Idempotent.
+
 ## 2.0.9 — 2026-10-11
 
 ### Cambiado (ES)
