@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.0.9 — 2026-10-11
+
+### Cambiado (ES)
+- **Compatibilidad anunciada: PrestaShop 8.0.0 a 9.2.0** (antes, hasta 9.1.3, que no instalaba en 9.2.0).
+- **Hooks actuales.** La hoja de estilos se engancha a `displayHeader` (antes el alias `header`) y se quita `displayProductButtons`, que devolvía vacío a propósito. El módulo registra ahora `displayProductAdditionalInfo` y `displayHeader`. La constante `ZV_HOOKS` los declara para la auto-reparación.
+- `upgrade/upgrade-2.0.9.php`: desregistra `header` y `displayProductButtons`, registra `displayHeader` (si `registerHook()` falla, lo inserta en `hook_module`, una fila por tienda) y devuelve error si `displayHeader` queda sin registrar. Invalida en OPcache solo los `.php` del módulo. Sin cambios de esquema. Idempotente. Las claves `DD_*` no se tocan.
+- **Guard de OPcache** (`classes/ZeyvroDeliverydateOpcacheGuard.php`): antes de cargar ninguna otra clase del módulo, si el fichero principal cambió en disco respecto a la última marca guardada, invalida en OPcache los `.php` del módulo. Evita que, con `opcache.validate_timestamps=0`, el servidor siga sirviendo el código viejo tras subir el ZIP. Sin OPcache no hace nada.
+- `classes/ZeyvroModuleTrait.php`: sincronizado con la fuente común `_shared` (sha256 `68dcfe7bb3181b81921c482f1aab8e33d1bea893d65b1c91cdf72da6831d1f21`), con `zvEnsureHooks`, `zvLog` y `zvInvalidateOwnOpcache`.
+- Sin cambios de comportamiento visibles en la ficha de producto.
+
+### Changed (EN)
+- **Declared compatibility: PrestaShop 8.0.0 to 9.2.0** (it was up to 9.1.3, which did not install on 9.2.0).
+- **Current hooks.** The stylesheet hooks into `displayHeader` (it used the `header` alias) and `displayProductButtons`, which returned an empty string on purpose, is removed. The module now registers `displayProductAdditionalInfo` and `displayHeader`. The `ZV_HOOKS` constant declares them for the self-repair.
+- `upgrade/upgrade-2.0.9.php`: unregisters `header` and `displayProductButtons`, registers `displayHeader` (if `registerHook()` fails it inserts it into `hook_module`, one row per shop) and returns an error if `displayHeader` stays unregistered. Invalidates only the module's own `.php` files in OPcache. No schema change. Idempotent. The `DD_*` keys are untouched.
+- **OPcache guard** (`classes/ZeyvroDeliverydateOpcacheGuard.php`): before loading any other module class, if the main file changed on disk since the last stored stamp, it invalidates the module's `.php` files in OPcache. This prevents the server from serving the old code after a ZIP upload when `opcache.validate_timestamps=0`. Without OPcache it does nothing.
+- `classes/ZeyvroModuleTrait.php`: synced with the shared source `_shared` (sha256 `68dcfe7bb3181b81921c482f1aab8e33d1bea893d65b1c91cdf72da6831d1f21`), with `zvEnsureHooks`, `zvLog` and `zvInvalidateOwnOpcache`.
+- No visible behaviour change on the product page.
+
 ## 2.0.7 — 2026-09-28
 
 ### Corregido (ES)

@@ -10,6 +10,11 @@ if (!defined('_PS_VERSION_')) {
     exit;
 }
 
+// Guard de OPcache: PRIMERO, antes que cualquier otra clase del módulo (con validate_timestamps=0 el .php viejo
+// sigue en memoria tras subir el ZIP y no carga las clases nuevas).
+require_once __DIR__ . '/classes/ZeyvroDeliverydateOpcacheGuard.php';
+ZeyvroDeliverydateOpcacheGuard::ensure();
+
 require_once __DIR__ . '/classes/ZeyvroModuleTrait.php';
 
 class Zeyvro_Deliverydate extends Module
@@ -23,17 +28,18 @@ class Zeyvro_Deliverydate extends Module
     public const ZV_SCHEMA_TABV = 'A';
     public const ZV_SCHEMA_KEY = 'ZEYVRODELIVERYDATE_TABV';
     public const ZV_LICENSE_TYPE = 'free';
+    public const ZV_HOOKS = ['displayHeader', 'displayProductAdditionalInfo'];     // auto-reparados por zvEnsureHooks en la siguiente carga del BO
 
     public function __construct()
     {
         $this->name = 'zeyvro_deliverydate';
         $this->tab = 'front_office_features';
-        $this->version = '2.0.7';
+        $this->version = '2.0.9';
         $this->author = 'Zeyvro';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = [
             'min' => '8.0.0',
-            'max' => '9.1.3',
+            'max' => '9.2.0',
         ];
         $this->bootstrap = true;
 
@@ -56,8 +62,7 @@ class Zeyvro_Deliverydate extends Module
     {
         $ok = parent::install()
             && $this->registerHook('displayProductAdditionalInfo')
-            && $this->registerHook('displayProductButtons')
-            && $this->registerHook('header')
+            && $this->registerHook('displayHeader')
             && $this->installConfig();
         if ($ok) {
             $this->clearAllCaches();
@@ -192,7 +197,7 @@ class Zeyvro_Deliverydate extends Module
      * HOOKS FRONT
      * --------------------------------------------------------------------- */
 
-    public function hookHeader()
+    public function hookDisplayHeader()
     {
         $this->context->controller->addCSS($this->_path . 'views/css/deliverydate.css');
     }
@@ -207,15 +212,6 @@ class Zeyvro_Deliverydate extends Module
         }
 
         return $this->renderDeliveryInfo($params, 'product');
-    }
-
-    /**
-     * Ficha de producto - hook alternativo (algunos temas usan este)
-     * Lo dejamos vacío para evitar duplicados
-     */
-    public function hookDisplayProductButtons($params)
-    {
-        return '';
     }
 
     /* -----------------------------------------------------------------------
