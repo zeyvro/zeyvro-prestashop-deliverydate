@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.25 — 2026-10-12
+
+### Cambiado (ES)
+- **Arreglo de PSBC, sin función nueva.** `config_es.xml` llevaba la versión 2.0.7 y no coincidía con `config.xml` ni con `$this->version`; ahora lleva la misma versión (2.0.25) que las demás fuentes. Los ZIPs de la 2.0.24 no se reutilizan (una versión = un SHA).
+- `upgrade/upgrade-2.0.25.php`: sin claves ni ganchos nuevos; invalida en OPcache solo los `.php` del módulo y limpia la caché. No registra ganchos.
+
+### Changed (EN)
+- **Fix for PSBC, no new feature.** `config_es.xml` carried version 2.0.7 and did not match `config.xml` or `$this->version`; it now carries the same version (2.0.25) as the other sources. The 2.0.24 ZIPs are not reused (one version = one SHA).
+- `upgrade/upgrade-2.0.25.php`: no new keys or hooks; invalidates only the module's own `.php` files in OPcache and clears the module cache. Registers no hooks.
+
 ## 2.0.24 — 2026-10-11
 
 ### Cambiado (ES)
