@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.26 — 2026-10-13
+
+### Cambiado (ES)
+- **Arreglo de P13 (intento 1), sin función nueva.** El release-module 2.0.25 salió rojo en ps92-php84 (actualización desde 2.0.7): la instalación por CLI del origen dio `BD=None` con solo el aviso `Constant _PS_MODE_DEV_ already defined in defines_custom.inc.php`, que es del harness y no del módulo (el módulo no define esa constante). Se publica ZIP nuevo (una versión = un SHA).
+- `upgrade/upgrade-2.0.26.php`: sin claves ni ganchos nuevos; invalida en OPcache solo los `.php` del módulo y limpia la caché. No registra ganchos.
+
+### Changed (EN)
+- **Fix for P13 (attempt 1), no new feature.** The 2.0.25 release-module run was red on ps92-php84 (upgrade from 2.0.7): the origin's CLI install returned `BD=None` with only the warning `Constant _PS_MODE_DEV_ already defined in defines_custom.inc.php`, which comes from the harness, not the module (the module does not define that constant). A new ZIP is published (one version = one SHA).
+- `upgrade/upgrade-2.0.26.php`: no new keys or hooks; invalidates only the module's own `.php` files in OPcache and clears the module cache. Registers no hooks.
+
 ## 2.0.25 — 2026-10-12
 
 ### Cambiado (ES)

@@ -1,4 +1,6 @@
-# FUNCIONES — zeyvro_deliverydate 2.0.25
+# FUNCIONES — zeyvro_deliverydate 2.0.26
+
+> 2.0.26 (obrera P13B, arreglo de P13 intento 1): sin función nueva. El rojo del release-module 2.0.25 en ps92-php84 (upgrade desde 2.0.7: `instalación de 2.0.7 por CLI: BD=None`, con solo el aviso `Constant _PS_MODE_DEV_ already defined in /var/www/html/config/defines_custom.inc.php`) viene del harness, no del módulo (el módulo no define esa constante); se sube versión para tener ZIP nuevo (una versión = un SHA). Añade `upgrade/upgrade-2.0.26.php` (F59); `zeyvro_deliverydate.php` solo cambia la versión (:42), así que las demás filas conservan sus líneas.
 
 > 2.0.25 (obrera PSBD, arreglo de PSBC): sin función nueva. `config_es.xml` llevaba 2.0.7 y ahora lleva la versión de las demás fuentes; añade `upgrade/upgrade-2.0.25.php` (F58); el código de `zeyvro_deliverydate.php` solo cambia la versión (:42), así que las demás filas conservan sus líneas. Los ZIPs de la 2.0.24 no se reutilizan (una versión = un SHA).
 
@@ -80,3 +82,4 @@
 | F56 | Upgrade 2.0.23 | `upgrade/upgrade-2.0.23.php:22-52` (`upgrade_module_2_0_23`) | Arreglo de la pasada F99 (F99B), sin función nueva: sin claves, tablas ni ganchos nuevos; invalida en OPcache solo los `.php` del módulo y limpia la caché; devuelve true. No registra ganchos. |
 | F57 | Upgrade 2.0.24 | `upgrade/upgrade-2.0.24.php:22-52` (`upgrade_module_2_0_24`) | Arreglo del Validator de la 2.0.23 (F10), sin función nueva: sin claves, tablas ni ganchos nuevos; invalida en OPcache solo los `.php` del módulo y limpia la caché; devuelve true. No registra ganchos. |
 | F58 | Upgrade 2.0.25 | `upgrade/upgrade-2.0.25.php:22-52` (`upgrade_module_2_0_25`) | Arreglo de PSBC (`config_es.xml` con la versión vieja), sin función nueva: sin claves, tablas ni ganchos nuevos; invalida en OPcache solo los `.php` del módulo y limpia la caché; devuelve true. No registra ganchos. |
+| F59 | Upgrade 2.0.26 | `upgrade/upgrade-2.0.26.php:21-51` (`upgrade_module_2_0_26`) | Arreglo de P13 intento 1 (ZIP nuevo tras el rojo de ps92-php84 por ruido del harness), sin función nueva: sin claves, tablas ni ganchos nuevos; invalida en OPcache solo los `.php` del módulo y limpia la caché; devuelve true. No registra ganchos. |
