@@ -16,6 +16,7 @@ require_once __DIR__ . '/classes/ZeyvroDeliverydateOpcacheGuard.php';
 ZeyvroDeliverydateOpcacheGuard::ensure();
 
 require_once __DIR__ . '/classes/ZeyvroModuleTrait.php';
+require_once __DIR__ . '/classes/ZeyvroPhoneHome.php';
 
 class Zeyvro_Deliverydate extends Module
 {
@@ -39,7 +40,7 @@ class Zeyvro_Deliverydate extends Module
     {
         $this->name = 'zeyvro_deliverydate';
         $this->tab = 'front_office_features';
-        $this->version = '2.0.26';
+        $this->version = '2.0.27';
         $this->author = 'Zeyvro';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = [
@@ -141,6 +142,16 @@ class Zeyvro_Deliverydate extends Module
     {
         $output = '';
 
+        // v2.0.27 — aviso de instalación de Zeyvro: solo con consentimiento expreso (casilla sin marcar por defecto).
+        $phoneHome = new ZeyvroPhoneHome($this, $this->context);
+        $phRes = $phoneHome->process(true);
+        foreach ($phRes['confirmations'] as $msg) {
+            $output .= $this->displayConfirmation($msg);
+        }
+        foreach ($phRes['errors'] as $msg) {
+            $output .= $this->displayError($msg);
+        }
+
         if (Tools::isSubmit('submit_deliverydate')) {
             Configuration::updateValue('DD_CUTOFF_HOUR', (int) Tools::getValue('DD_CUTOFF_HOUR'));
             Configuration::updateValue('DD_HOLIDAYS', Tools::getValue('DD_HOLIDAYS'));
@@ -201,7 +212,7 @@ class Zeyvro_Deliverydate extends Module
             ]
         ));
 
-        return $output . $this->display(__FILE__, 'views/templates/admin/config.tpl');
+        return $output . $this->display(__FILE__, 'views/templates/admin/config.tpl') . $phoneHome->render();
     }
 
     private function getConfigValues(): array

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.27 — 2026-12-11
+
+### Añadido (ES)
+- **Aviso de instalación con consentimiento (opt-in RGPD).** Bloque nuevo en la configuración del módulo: casilla «Avísame de nuevas versiones y novedades por correo» (sin marcar por defecto), campo de correo y enlace a la política de privacidad. Solo al marcarla y guardar, el módulo envía a zeyvro.com (POST firmado con HMAC-SHA256) el dominio, el nombre de la tienda, el correo, la versión del módulo y las versiones de PrestaShop y PHP. Recuerda que ya envió y no repite. Desmarcar y guardar retira el consentimiento y borra el registro en zeyvro.com. Sin la casilla marcada no se envía nada.
+- La función del módulo no cambia. `upgrade/upgrade-2.0.27.php` no migra nada (ni BD, ni hooks, ni configuración).
+
+### Added (EN)
+- **Install notice with consent (GDPR opt-in).** New block in the module configuration: checkbox "Notify me by email about new versions and news" (unticked by default), email field and link to the privacy policy. Only when ticked and saved, the module sends to zeyvro.com (HMAC-SHA256 signed POST) the shop domain, shop name, email, module version and PrestaShop and PHP versions. It remembers it already sent and does not repeat. Unticking and saving withdraws consent and deletes the record on zeyvro.com. Nothing is sent while the box is unticked.
+- The module's behaviour does not change. `upgrade/upgrade-2.0.27.php` migrates nothing (no DB, hooks or configuration).
+
 ## 2.0.26 — 2026-10-13
 
 ### Cambiado (ES)
