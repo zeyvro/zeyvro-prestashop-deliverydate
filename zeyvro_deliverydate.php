@@ -40,7 +40,7 @@ class Zeyvro_Deliverydate extends Module
     {
         $this->name = 'zeyvro_deliverydate';
         $this->tab = 'front_office_features';
-        $this->version = '2.0.27';
+        $this->version = '2.0.28';
         $this->author = 'Zeyvro';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = [
