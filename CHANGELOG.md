@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.29 — 2026-12-11
+
+### Cambiado (ES)
+- **Compatible con PrestaShop 9.2.1.** `ps_versions_compliancy` sube su máximo de 9.2.0 a 9.2.1 (en el PHP del módulo y en `config.xml`), para que PrestaShop 9.2.1 lo acepte. Probado en PrestaShop 9.2.1 con PHP 8.4.
+- La función del módulo no cambia. `upgrade/upgrade-2.0.29.php` no migra nada.
+
+### Changed (EN)
+- **Compatible with PrestaShop 9.2.1.** `ps_versions_compliancy` raises its maximum from 9.2.0 to 9.2.1 (in the module PHP and in `config.xml`), so PrestaShop 9.2.1 accepts it. Tested on PrestaShop 9.2.1 with PHP 8.4.
+- The module's behaviour does not change. `upgrade/upgrade-2.0.29.php` migrates nothing.
+
 ## 2.0.28 — 2026-12-11
 
 ### Cambiado (ES)
