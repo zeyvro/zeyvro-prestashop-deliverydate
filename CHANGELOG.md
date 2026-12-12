@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.0.30 — 2026-12-12
+
+### Cambiado (ES)
+- **Aviso de instalación con el dominio.** Al instalar o actualizar, el módulo avisa a zeyvro.com con el dominio de la tienda, la versión del módulo y las de PrestaShop y PHP. Sin correo ni nombre de tienda. El texto de la configuración lo explica. La casilla de novedades por correo (con doble opt-in) sigue igual.
+- Compatibilidad PS 9: deja de usar Module::isEnabled() (obsoleto, salía en azul en el Validator); misma comprobación con una consulta.
+- `upgrade/upgrade-2.0.30.php` solo manda el aviso; no migra nada.
+
+### Changed (EN)
+- **Install notice with the domain.** On install or update, the module tells zeyvro.com the shop domain, the module version and the PrestaShop and PHP versions. No email or shop name. The settings text explains it. The email news checkbox (double opt-in) is unchanged.
+- PS 9 compatibility: no longer uses Module::isEnabled() (deprecated, blue in the Validator); same check with a query.
+- `upgrade/upgrade-2.0.30.php` only sends the notice; it migrates nothing.
+
 ## 2.0.29 — 2026-12-11
 
 ### Cambiado (ES)

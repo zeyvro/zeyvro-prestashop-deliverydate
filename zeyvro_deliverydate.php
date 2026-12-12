@@ -40,7 +40,7 @@ class Zeyvro_Deliverydate extends Module
     {
         $this->name = 'zeyvro_deliverydate';
         $this->tab = 'front_office_features';
-        $this->version = '2.0.29';
+        $this->version = '2.0.30';
         $this->author = 'Zeyvro';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = [
@@ -75,6 +75,8 @@ class Zeyvro_Deliverydate extends Module
             && $this->installConfig();
         if ($ok) {
             $this->clearAllCaches();
+            // lista 1 (#670): aviso con dominio y versiones; nunca hace fallar la instalación.
+            (new ZeyvroPhoneHome($this, $this->context))->sendInstallNotice('install');
         }
 
         return $ok;
@@ -473,7 +475,12 @@ class Zeyvro_Deliverydate extends Module
     private function activeStructuredDataModule(): string
     {
         foreach (self::ZV_SCHEMA_OTHER_MODULES as $name) {
-            if (Module::isEnabled($name)) {
+            // v2.0.30 — Module::isEnabled() está obsoleto en PS 9 (Validator, Compatibility): misma consulta a mano.
+            $idModule = (int) Module::getModuleIdByName($name);
+            if ($idModule && (int) Db::getInstance()->getValue(
+                'SELECT `id_module` FROM `' . _DB_PREFIX_ . 'module_shop` WHERE `id_module` = ' . $idModule
+                . ' AND `id_shop` = ' . (int) $this->context->shop->id
+            )) {
                 return $name;
             }
         }
