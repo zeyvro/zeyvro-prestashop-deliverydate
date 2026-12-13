@@ -28,8 +28,8 @@ class Zeyvro_Deliverydate extends Module
     public const ZV_ADS_VARIANT = 'free';
     public const ZV_SCHEMA_TABV = 'A';
     public const ZV_SCHEMA_KEY = 'ZEYVRODELIVERYDATE_TABV';
-    public const ZV_LICENSE_TYPE = 'paid';             // v2.0.19: 'paid' para que el build saque VENTA y -nolic (Core 0 EUR, Pro 0 EUR en -nolic)
-    public const LICENSE_ENABLED = false;              // §9-ter: SIN motor de licencia en esta versión (precio < 100-120 EUR); el -nolic también lo deja a false
+    public const ZV_LICENSE_TYPE = 'free';             // v2.1.0: modulo gratis (0 EUR en LemonSqueezy y en la ficha); un solo ZIP, cabecera MIT, con publicidad dinamica
+    public const LICENSE_ENABLED = false;              // §9-ter: SIN motor de licencia (modulo gratis)
     // v2.0.14 — plantillas de correo del pedido a las que se añade la fecha estimada (nombre de la plantilla de PrestaShop).
     public const ZV_EMAIL_TEMPLATES = ['order_conf'];
     public const ZV_HOOKS = ['displayHeader', 'displayProductAdditionalInfo', 'displayShoppingCartFooter', 'displayAfterCarrier', 'actionEmailAddAfterContent'];     // auto-reparados por zvEnsureHooks en la siguiente carga del BO
@@ -40,7 +40,7 @@ class Zeyvro_Deliverydate extends Module
     {
         $this->name = 'zeyvro_deliverydate';
         $this->tab = 'front_office_features';
-        $this->version = '2.0.30';
+        $this->version = '2.1.0';
         $this->author = 'Zeyvro';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = [
@@ -214,7 +214,8 @@ class Zeyvro_Deliverydate extends Module
             ]
         ));
 
-        return $output . $this->display(__FILE__, 'views/templates/admin/config.tpl') . $phoneHome->render();
+        // v2.1.0 — panel de publicidad dinamica de Zeyvro (modulo gratis): feed remoto con fallback generico.
+        return $output . $this->display(__FILE__, 'views/templates/admin/config.tpl') . $phoneHome->render() . $this->renderZeyvroAds();
     }
 
     private function getConfigValues(): array
