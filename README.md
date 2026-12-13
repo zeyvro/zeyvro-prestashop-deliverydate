@@ -1,4 +1,4 @@
-# Módulo PrestaShop: zeyvro_deliverydate
+# Zeyvro Delivery Date - Free Estimated Delivery Date for PrestaShop 8 & 9
 **«Recíbelo el día»** – fecha estimada de entrega en la ficha de producto
 
 Versión: 2.0.7 · Compatible: PrestaShop 8.0.0 – 9.1.3 · Licencia: MIT (gratis) · Autor: Zeyvro
