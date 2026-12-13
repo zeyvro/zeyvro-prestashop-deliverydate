@@ -3,7 +3,7 @@
  *
  * @author    Zeyvro <admin@zeyvro.com>
  * @copyright 2026 Zeyvro
- * @license   Commercial license - Zeyvro EULA
+ * @license   https://opensource.org/licenses/MIT  MIT License
  *
  * deliverydate.js v2.0.21 - cuenta atras hasta la hora de corte (Zeyvro Delivery Date)
  */
