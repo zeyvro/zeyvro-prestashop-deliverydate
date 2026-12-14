@@ -137,3 +137,10 @@ opción retirada en la 2.0.7, que el módulo ya no lee (`CHANGELOG.md`).
 - No distingue transportista ni zona: los días `DD_DAYS_*` son globales.
 - No es multidioma: un texto por estado para todos los idiomas y la fecha siempre en español.
 - No se muestra en listados, categorías ni búsqueda.
+
+<!-- zeyvro-links-2026-12 -->
+## Made by Zeyvro
+
+- Module page, screenshots and documentation: [https://zeyvro.com/en/modules/deliverydate/](https://zeyvro.com/en/modules/deliverydate/) · Español: [https://zeyvro.com/modulos/deliverydate/](https://zeyvro.com/modulos/deliverydate/)
+- PrestaShop fixes, audits and paid modules (SEO Redirect 301, Merchandiser, Smart Search): [zeyvro.com](https://zeyvro.com/)
+- Who builds and supports this module: [Alex, Zeyvro](https://zeyvro.com/en/about-alex/) · Support: hola@zeyvro.com
